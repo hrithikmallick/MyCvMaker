@@ -14,6 +14,7 @@ async function openBlank(page: Page) {
 
 test('creates, saves, reloads, duplicates, renames, and restores separate drafts', async ({ page }) => {
   await openBlank(page)
+  await expect(page).toHaveTitle('MyCvMaker — CV builder')
   await page.getByLabel('CV name', { exact: true }).fill('Master CV')
   await nameInput(page).fill('Zoë Morris')
   await expect(paper(page)).toContainText('Zoë Morris')
@@ -25,6 +26,7 @@ test('creates, saves, reloads, duplicates, renames, and restores separate drafts
   await page.reload()
   await expect(nameInput(page)).toHaveValue('Zoë Morris')
   await page.getByRole('button', { name: 'My CVs', exact: false }).click()
+  await expect(page.getByRole('button', { name: 'MyCvMaker home' })).toHaveText('MyCvMaker')
   await page.getByRole('button', { name: 'Duplicate', exact: true }).click()
   await expect(page.getByLabel('CV name', { exact: true })).toHaveValue('Master CV copy')
   await nameInput(page).fill('Copy identity')
@@ -187,7 +189,7 @@ test('rejects an invalid backup without creating a new draft', async ({ page }) 
   await page.goto('/')
   await expect(page.getByRole('button', { name: 'New CV' })).toBeEnabled()
   await page.locator('input[type=file]').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{"schemaVersion":99}') })
-  await expect(page.getByRole('alert')).toContainText('not a supported ResumeKit backup version')
+  await expect(page.getByRole('alert')).toContainText('not a supported MyCvMaker backup version')
   await expect(page.getByRole('heading', { name: 'Build your first CV' })).toBeVisible()
 })
 

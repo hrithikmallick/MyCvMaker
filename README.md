@@ -1,6 +1,6 @@
-# ResumeKit
+# MyCvMaker
 
-ResumeKit is a frontend CV builder. Create and duplicate drafts, edit with live preview, choose from 17 templates, review formatting, and export the finished CV. The browser stores your drafts, profile photos, and job descriptions locally.
+MyCvMaker is a frontend CV builder. Create and duplicate drafts, edit with live preview, choose from 17 templates, review formatting, and export the finished CV. The browser stores your drafts, profile photos, and job descriptions locally.
 
 ## Run locally
 
@@ -33,15 +33,15 @@ npm run test:e2e
 
 ## Manage drafts and backups
 
-- **My CVs** lets you start blank, open a fictional example, rename, duplicate, and import existing ResumeKit backups. Duplicated drafts can be edited independently.
+- **My CVs** lets you start blank, open a fictional example, rename, duplicate, and import existing backups, including those from when the app was called ResumeKit. Duplicated drafts can be edited independently.
 - The editor shows when changes are saved in IndexedDB. When another tab saves a newer revision, reload the saved draft or keep your current changes as a copy.
 - Download a JSON backup from **Export**. Use **Import backup** on another browser, browser profile, or site address. Importing creates a new draft. JSON backups can contain personal information. Check **Include job description in JSON backup** to carry over the pasted text.
-- ResumeKit reads v1 backups from the original prototype. If both apps use the same origin, the first run automatically imports the prototype's saved draft once. If the prototype runs on a different port or site, use **File → Export JSON backup** in the prototype and import that file from **My CVs**.
+- MyCvMaker reads v1 backups from the original prototype. If both apps use the same origin, the first run automatically imports the prototype's saved draft once. If the prototype runs on a different port or site, use **File → Export JSON backup** in the prototype and import that file from **My CVs**.
 
 ## Import an existing resume
 
 - In **My CVs**, choose **Import resume** and select a text-based PDF or a DOCX up to 10 MB. PDFs can have up to 40 pages. DOCX files can expand to up to 50 MB. PDF.js and Mammoth read the file in the browser. The source file is never sent to a server.
-- Review the detected contact details, summary, experience, education, skills, projects, and certifications. Expand **Extracted text** to check the source, make corrections, then choose **Create CV draft**. Cancel to discard the import. **Import backup** continues to open ResumeKit JSON files.
+- Review the detected contact details, summary, experience, education, skills, projects, and certifications. Expand **Extracted text** to check the source, make corrections, then choose **Create CV draft**. Cancel to discard the import. Use **Import backup** to restore a saved MyCvMaker draft from JSON.
 - Common English section headings work best. Confirm the order and placement of text from multi-column PDFs. Blank fields can be filled in manually. Scanned PDFs need a selectable text layer, so use a text-enabled PDF or DOCX if the scan has no text.
 
 ## Tailor and export

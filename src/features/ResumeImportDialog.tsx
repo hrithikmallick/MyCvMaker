@@ -59,7 +59,7 @@ export function ResumeImportDialog({ onClose, create }: { onClose: () => void; c
     {reading && <p className="notice" role="status">Reading your resume…</p>}
     {saving && <p className="sr-only" role="status">Saving your CV draft…</p>}
     {!review ? <>
-      <p>Choose a PDF or DOCX up to 10 MB. ResumeKit reads the file in this browser and lets you review its contents before creating a draft.</p>
+      <p>Choose a PDF or DOCX up to 10 MB. MyCvMaker reads the file in this browser and lets you review its contents before creating a draft.</p>
       <div className="actions modal-actions"><button type="button" className="button secondary" onClick={onClose}>Cancel</button>
         <button type="button" className="button primary" disabled={reading} onClick={() => input.current?.click()}>Choose PDF or DOCX</button></div>
     </> : <>

@@ -16,7 +16,7 @@ export function openDrafts(): Promise<IDBDatabase> {
       request.result.createObjectStore(draftsStore, { keyPath: 'id' })
       request.result.createObjectStore(metaStore)
     }
-    request.onblocked = () => reject(new Error('Close other ResumeKit tabs and try again.'))
+    request.onblocked = () => reject(new Error('Close other MyCvMaker tabs and try again.'))
     request.onerror = () => reject(request.error)
     request.onsuccess = () => {
       request.result.onversionchange = () => request.result.close()

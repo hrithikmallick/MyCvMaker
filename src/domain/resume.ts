@@ -129,7 +129,7 @@ function readFieldLayout(input: unknown, keys: readonly string[] = []): FieldLay
 
 export function migrateV1(input: unknown): ResumeDocument {
   const raw = asRecord(input)
-  if (!raw || !asRecord(raw.personal) || !asRecord(raw.settings)) throw new Error('This is not a valid ResumeKit v1 backup.')
+  if (!raw || !asRecord(raw.personal) || !asRecord(raw.settings)) throw new Error('This is not a valid MyCvMaker v1 backup.')
   const old = normalize(input)
   const oldFields = old as unknown as Record<string, unknown>
   const document = makeDocument(old.documentName)
@@ -154,7 +154,7 @@ export function migrateV1(input: unknown): ResumeDocument {
 export function parseBackup(input: unknown): ResumeDocument {
   const raw = asRecord(input)
   if (raw?.version === 1 && raw.schemaVersion === undefined) return migrateV1(raw)
-  if (raw?.schemaVersion !== 2) throw new Error('This is not a supported ResumeKit backup version.')
+  if (raw?.schemaVersion !== 2) throw new Error('This is not a supported MyCvMaker backup version.')
   const personal = asRecord(raw.personal)
   if (!personal || !Array.isArray(raw.sections) || raw.sections.length > maxSections) throw new Error('This backup has invalid résumé sections or personal details.')
   const document = makeDocument(text(raw.name, 80).trim() || 'Imported CV')

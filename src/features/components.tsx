@@ -15,8 +15,8 @@ sample.sections.find(section => section.kind === 'certifications')?.entries.push
 )
 
 export function Brand({ onClick }: { onClick: () => void }) {
-  return <button type="button" className="brand" onClick={onClick} aria-label="ResumeKit home">
-    <span className="brand-mark" aria-hidden="true"><i /><i /><i /></span><span>Resume<span>Kit</span></span>
+  return <button type="button" className="brand" onClick={onClick} aria-label="MyCvMaker home">
+    <span className="brand-mark" aria-hidden="true"><i /><i /><i /></span><span>MyCv<span>Maker</span></span>
   </button>
 }
 

@@ -212,7 +212,7 @@ test('handles an unsupported file, image-only PDF, malformed PDF and empty DOCX 
   await expect(page.getByRole('heading', { name: 'Build your first CV' })).toBeVisible()
 })
 
-test('imports a ResumeKit PDF export with Unicode text and sections in reading order', async ({ page }) => {
+test('imports a MyCvMaker PDF export with Unicode text and sections in reading order', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Open example CV' }).click()
   await page.getByLabel('Full name', { exact: true }).fill('Zoë Rivera')

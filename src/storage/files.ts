@@ -3,7 +3,7 @@ import { parseBackup, plainText, type ResumeDocument } from '../domain/resume'
 const maxBackupBytes = 32 * 1024 * 1024
 
 export async function readBackup(file: File) {
-  if (file.size > maxBackupBytes) throw new Error('Choose a ResumeKit backup smaller than 32 MB.')
+  if (file.size > maxBackupBytes) throw new Error('Choose a MyCvMaker backup smaller than 32 MB.')
   let value: unknown
   try { value = JSON.parse(await file.text()) }
   catch { throw new Error('The file could not be read as JSON.') }
