@@ -1,0 +1,8 @@
+{
+  "name": "mycvmaker",
+  "deploy": {
+    "install": "npm ci",
+    "build": "npm run build",
+    "output_directory": "build"
+  }
+}
