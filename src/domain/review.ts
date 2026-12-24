@@ -1,8 +1,26 @@
 import { contrastOnWhite, skillsList } from '../../dist/core.mjs'
-import { entryFields, hasEntry, isTextSection, personalFields, personalValue, safeURL, sectionMainText, visibleSections, type ResumeDocument, type Section } from './resume.ts'
+import { entryFields, hasEntry, isTextSection, personalFields, personalValue, safeURL, sectionHeading, sectionMainText, visibleSections, type ResumeDocument, type Section } from './resume.ts'
 import { filledCustomFields, isFieldEnabled, type FieldLayout } from './fields.ts'
 
 export type Finding = { title: string; detail: string; sectionId?: string; entryId?: string; field: string }
+
+const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+
+// Reads free-text dates such as "Mar 2023", "03/2023" or "2023". "Present" and text without a year give undefined.
+function readDate(value: string) {
+  const year = /\b(?:19|20)\d{2}\b/.exec(value)?.[0]
+  if (!year) return undefined
+  const named = months.findIndex(name => new RegExp(`\\b${name}`, 'i').test(value))
+  const numeric = /\b(0?[1-9]|1[0-2])\s*[/.-]\s*(?:19|20)\d{2}\b/.exec(value)?.[1]
+  return { year: Number(year), month: named >= 0 ? named + 1 : numeric ? Number(numeric) : undefined }
+}
+
+export function endsBeforeStart(start: string, end: string) {
+  const from = readDate(start)
+  const to = readDate(end)
+  if (!from || !to) return false
+  return to.year < from.year || (to.year === from.year && !!from.month && !!to.month && to.month < from.month)
+}
 
 export function reviewDocument(document: ResumeDocument): Finding[] {
   const results: Finding[] = []
@@ -23,13 +41,19 @@ export function reviewDocument(document: ResumeDocument): Finding[] {
     const target = hidden ?? document.sections.find(section => isRelevant(section) && section.visible) ?? document.sections.find(isRelevant)
     results.push({ title: 'Show relevant experience', detail: hidden ? 'Show a relevant section when you are ready to include it in exports.' : 'Add work, education, or projects relevant to the role.', field: hidden ? 'show' : 'add', sectionId: target?.id })
   }
+  const skills = document.sections.find(section => section.kind === 'skills')
+  if (skills?.visible && isFieldEnabled(skills.fieldLayout, 'text') && skillsList(skills.text).length < 3) {
+    results.push({ title: 'Add relevant skills', detail: 'List at least three skills that match the roles you are applying for.', sectionId: skills.id, field: 'text' })
+  }
   for (const section of sections) {
     for (const entry of section.entries.filter(hasEntry)) {
       const target = { sectionId: section.id, entryId: entry.id }
       const required = section.kind === 'experience' ? ['title', 'company', 'start', 'end']
         : section.kind === 'education' ? ['degree', 'institution'] : ['title']
       const missing = required.find(field => isFieldEnabled(entry.fieldLayout, field) && !entry.fields[field]?.trim())
-      if (missing) results.push({ title: 'Complete an entry', detail: `Add the missing details in ${section.title}.`, ...target, field: missing })
+      if (missing) results.push({ title: 'Complete an entry', detail: `Add the missing details in ${sectionHeading(section)}.`, ...target, field: missing })
+      const dated = (section.kind === 'experience' || section.kind === 'education') && isFieldEnabled(entry.fieldLayout, 'start') && isFieldEnabled(entry.fieldLayout, 'end')
+      if (dated && endsBeforeStart(entry.fields.start ?? '', entry.fields.end ?? '')) results.push({ title: 'Check entry dates', detail: `An end date in ${sectionHeading(section)} is before its start date.`, ...target, field: 'end' })
       if (isFieldEnabled(entry.fieldLayout, 'url') && entry.fields.url?.trim() && !safeURL(entry.fields.url)) results.push({ title: 'Review an entry link', detail: 'Use a valid HTTP or HTTPS web address.', ...target, field: 'url' })
       if (!isFieldEnabled(entry.fieldLayout, 'description')) continue
       if (section.kind === 'experience' && !entry.bullets.some(bullet => bullet.trim())) results.push({ title: 'Describe a responsibility or achievement', detail: 'Explain your contribution and add a real outcome when you have one.', ...target, field: 'bullets' })
@@ -42,7 +66,10 @@ export function reviewDocument(document: ResumeDocument): Finding[] {
 
 const tokenize = (value: string) => value.normalize('NFKC').match(/\.net\b|[\p{L}\p{N}_]+(?:\+\+|#)?/giu) ?? []
 const termsFromText = (value: string) => tokenize(value).join(' ').toLowerCase()
-const commonWords = new Set('about after also able across and are at behalf both can company could days etc from for had has have here how into hiring including job join looking make more most must need new one only open our over past people role should some such team than that the their them then there these they this those through time under use uses using very want was were what when where which while who will with work would years you your'.split(' '))
+const commonWords = new Set(('about after also able ability across and apply are at behalf benefits both can candidate candidates company could days developer engineer environment essential etc excellent experience experienced ' +
+  'familiarity from for full good had has have here how ideal into hiring including job join junior key knowledge level looking make more most must need new offer one only open opportunity our over past people ' +
+  'plus position preferred proven qualifications required requirements responsibilities role seeking senior should skills some strong such team than that the their them then there these they this those ' +
+  'through time under understanding use uses using very want was well were what when where which while who will with work working would years you your').split(' '))
 
 export function suggestJobTerms(description: string, selected: string) {
   const chosen = new Set(selected.split(/[,\n]/).map(termsFromText))
@@ -79,7 +106,7 @@ function sectionSearchValues(section: Section) {
 export function compareJobTerms(document: ResumeDocument, input: string) {
   const sources = [
     { title: 'Personal details', values: [...personalFields.map(([key]) => personalValue(document, key)), ...customSearchValues(document.personalLayout)] },
-    ...visibleSections(document).map(section => ({ title: section.title, values: sectionSearchValues(section) })),
+    ...visibleSections(document).map(section => ({ title: sectionHeading(section), values: sectionSearchValues(section) })),
   ].map(source => ({ title: source.title, values: source.values.map(termsFromText).filter(Boolean) }))
   const terms = new Map<string, string>()
   for (const value of input.split(/[,\n]/)) {

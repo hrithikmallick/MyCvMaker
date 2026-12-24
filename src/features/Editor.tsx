@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import { personalValue, plainText, templates, type ResumeDocument } from '../domain/resume'
 import type { Finding } from '../domain/review'
 import { pagePixels, ResumeDocumentView } from '../render/ResumeDocumentView'
-import { downloadBackup, downloadText } from '../storage/files'
+import { downloadBackup, downloadDocx, downloadText } from '../storage/files'
 import { Brand, Modal } from './components'
 import { ContentPanel, type FocusTarget } from './ContentPanel'
 import { DesignPanel } from './DesignPanel'
@@ -148,15 +148,16 @@ export function Editor({ initial, database, startPanel = 'Content', guard, onHom
           </select>
         </div>
         <div className="preview-scroll" ref={preview}>
-          <div className="paper-frame" ref={frame} style={{ '--paper-scale': scale, width: width * scale } as CSSProperties}>
+          <div className={`paper-frame${overflow ? ' has-page-breaks' : ''}`} ref={frame} style={{ '--paper-scale': scale, width: width * scale } as CSSProperties}>
             <ResumeDocumentView draft={draft} />
           </div>
-          <p className="preview-note">{overflow ? 'This CV is longer than one page. Check page breaks in the print preview.' : 'Page breaks are shown in the browser print preview.'}</p>
+          <p className="preview-note">{overflow ? 'This CV is longer than one page. Dashed lines mark approximate page breaks. Confirm them in the print preview.' : 'Page breaks are shown in the browser print preview.'}</p>
         </div>
       </section>
     </main>
     {exportOpen && <Modal title="Export CV" onClose={() => setExportOpen(false)}>
       <p>Print on {draft.appearance.pageSize}. In the print dialog, choose <strong>Save as PDF</strong> and turn off browser headers and footers if shown.</p>
+      <p className="muted">The Word file uses a single-column, text-only layout that job portals read reliably.</p>
       {overflow && <p className="notice">Review all pages in the print preview.</p>}
       {draft.example && <p className="notice">This draft includes fictional example content.</p>}
       {!hasText && <p className="notice">Add CV text to enable PDF and TXT export.</p>}
@@ -164,6 +165,7 @@ export function Editor({ initial, database, startPanel = 'Content', guard, onHom
       <div className="actions modal-actions">
         <button type="button" className="button secondary" onClick={() => downloadBackup(draft, includeDescription)}>Download JSON</button>
         <button type="button" className="button secondary" disabled={!hasText} onClick={() => downloadText(draft)}>Download TXT</button>
+        <button type="button" className="button secondary" disabled={!hasText || busy} onClick={() => void run(() => downloadDocx(draft))}>Download DOCX</button>
         <button type="button" className="button primary" disabled={!hasText} onClick={print}>Save as PDF</button>
       </div>
     </Modal>}

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { describeEntry, entryFields, isTextSection, makeEntry, makeSection, maxSections, newId, personalFields, sectionLabel, type Entry, type ResumeDocument, type Section } from '../domain/resume'
+import { describeEntry, entryFields, isTextSection, makeEntry, makeSection, maxSections, newId, personalFields, sectionHeading, sectionLabel, type Entry, type ResumeDocument, type Section } from '../domain/resume'
 import { Field } from './components'
 import { EditableFields } from './EditableFields'
 import { PhotoControl } from './PhotoControl'
@@ -88,13 +88,14 @@ export function ContentPanel({ draft, edit, target }: ContentProps) {
           </div>
         </div>
         <div className="section-body" id={toggleId} hidden={!expanded.has(section.id)}>
-          {section.kind === 'custom' && <div className="custom-heading">
-            <Field id={`field-${section.id}-title`} label="Section heading" value={section.title} maxLength={80} onChange={title => patchSection(section.id, current => ({ ...current, title }), `${section.id}-title`)} />
-            <button type="button" className="text-button danger-text" onClick={() => edit(current => ({ ...current, sections: current.sections.filter(item => item.id !== section.id) }))}>Remove section</button>
-          </div>}
+          <div className="custom-heading">
+            <Field id={`field-${section.id}-title`} label="Section heading" value={section.title} maxLength={80} placeholder={section.kind === 'custom' ? undefined : sectionHeading({ ...section, title: '' })}
+              onChange={title => patchSection(section.id, current => ({ ...current, title }), `${section.id}-title`)} />
+            {section.kind === 'custom' && <button type="button" className="text-button danger-text" onClick={() => edit(current => ({ ...current, sections: current.sections.filter(item => item.id !== section.id) }))}>Remove section</button>}
+          </div>
           <EditableFields label={label} prefix={section.id} layout={section.fieldLayout}
             update={(change, key) => patchSection(section.id, current => ({ ...current, fieldLayout: change(current.fieldLayout) }), key)}
-            fields={isTextSection(section) ? [{ key: 'text', id: `field-${section.id}-text`, label: section.title, type: 'textarea', value: section.text,
+            fields={isTextSection(section) ? [{ key: 'text', id: `field-${section.id}-text`, label: sectionHeading(section), type: 'textarea', value: section.text,
               placeholder: section.kind === 'skills' ? 'Separate skills with commas or new lines' : 'Briefly describe your experience and strengths',
               onChange: text => patchSection(section.id, current => ({ ...current, text }), `${section.id}-text`),
             }] : []} />
@@ -102,7 +103,7 @@ export function ContentPanel({ draft, edit, target }: ContentProps) {
             {section.entries.map((entry, entryIndex) => {
               const putEntries = (update: (entries: Entry[]) => Entry[], key?: string) => patchSection(section.id, current => ({ ...current, entries: update(current.entries) }), key)
               const updateEntry = (update: (value: Entry) => Entry, key?: string) => putEntries(items => items.map(item => item.id === entry.id ? update(item) : item), key)
-              const title = describeEntry(section.kind, entry).title || `${section.title} entry ${entryIndex + 1}`
+              const title = describeEntry(section.kind, entry).title || `${sectionHeading(section)} entry ${entryIndex + 1}`
               return <div className="entry-card" key={entry.id}>
                 <div className="entry-bar"><strong>{title}</strong><div className="section-actions">
                   <button type="button" className="icon-button" aria-label={`Move entry ${entryIndex + 1} up`} disabled={!entryIndex} onClick={() => putEntries(items => moveItem(items, entryIndex, entryIndex - 1))}>↑</button>

@@ -10,7 +10,7 @@ export async function readBackup(file: File) {
   return parseBackup(value)
 }
 
-function download(draft: ResumeDocument, content: string, type: string, extension: string) {
+function download(draft: ResumeDocument, content: BlobPart, type: string, extension: string) {
   const filename = draft.name.trim().replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '') || 'resume'
   const url = URL.createObjectURL(new Blob([content], { type }))
   const anchor = document.createElement('a')
@@ -28,4 +28,9 @@ export function downloadBackup(draft: ResumeDocument, includeJobDescription = fa
 
 export function downloadText(draft: ResumeDocument) {
   download(draft, plainText(draft), 'text/plain;charset=utf-8', 'txt')
+}
+
+export async function downloadDocx(draft: ResumeDocument) {
+  const { buildDocx } = await import('./docxExport')
+  download(draft, await buildDocx(draft), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'docx')
 }

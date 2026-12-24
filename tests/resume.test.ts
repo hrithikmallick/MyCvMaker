@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createDemo } from '../dist/core.mjs'
-import { adjustAppearance, createBlank, createExample, duplicateDocument, parseBackup, plainText, switchTemplate, templateAppearance, templates } from '../src/domain/resume.ts'
-import { compareJobTerms, reviewDocument, suggestJobTerms } from '../src/domain/review.ts'
+import { adjustAppearance, createBlank, createExample, duplicateDocument, parseBackup, plainText, sectionHeading, switchTemplate, templateAppearance, templates } from '../src/domain/resume.ts'
+import { compareJobTerms, endsBeforeStart, reviewDocument, suggestJobTerms } from '../src/domain/review.ts'
 import { setFieldEnabled } from '../src/domain/fields.ts'
 
 test('migrates older drafts while preserving text, order, hidden content, and appearance', () => {
@@ -143,6 +143,11 @@ test('suggests actual terms from the job description without duplicating selecte
   assert.deepEqual(suggestJobTerms('We are looking for C++, SQL and C# with SQL. Our work uses Java.', 'SQL'), ['C++', 'C#', 'Java'])
 })
 
+test('leaves seniority and generic hiring words out of job term suggestions', () => {
+  const ad = 'We are hiring a Senior Backend Engineer with Python, Kubernetes, PostgreSQL, Kafka and AWS experience. Python and AWS are essential.'
+  assert.deepEqual(suggestJobTerms(ad, ''), ['Python', 'AWS', 'Backend', 'Kubernetes', 'PostgreSQL', 'Kafka'])
+})
+
 test('only reports document-specific review findings', () => {
   const cv = createBlank()
   cv.appearance.accent = '#ffffff'
@@ -188,4 +193,43 @@ test('removed summary text and entry bullets stay out of all rendered section te
   const output = plainText(cv)
   assert.match(output, /Summary\nFocus: Design/)
   assert.doesNotMatch(output, /Software engineer with 4 years|Reduced average API response/)
+})
+
+test('renamed built-in headings appear in the CV text and survive a backup round trip', () => {
+  const cv = createExample()
+  const work = cv.sections.find(section => section.kind === 'experience')!
+  work.title = 'Work History'
+  const restored = parseBackup(JSON.parse(JSON.stringify(cv)))
+  const restoredWork = restored.sections.find(section => section.kind === 'experience')!
+  assert.equal(restoredWork.title, 'Work History')
+  assert.match(plainText(restored), /^Work History\nSoftware Engineer/m)
+  assert.equal(compareJobTerms(restored, 'Harbor Labs')[0].sections[0], 'Work History')
+  restoredWork.title = '  '
+  assert.equal(sectionHeading(restoredWork), 'Experience')
+  assert.match(plainText(restored), /^Experience\nSoftware Engineer/m)
+})
+
+test('review asks for at least three skills only while the skills section is shown', () => {
+  const cv = createExample()
+  const skills = cv.sections.find(section => section.kind === 'skills')!
+  const flagged = () => reviewDocument(cv).some(finding => finding.sectionId === skills.id && finding.field === 'text')
+  assert.ok(!flagged())
+  skills.text = 'Python, SQL'
+  assert.ok(flagged())
+  skills.visible = false
+  assert.ok(!flagged())
+})
+
+test('review flags an end date before the start date', () => {
+  assert.ok(endsBeforeStart('Mar 2023', 'Jan 2023'))
+  assert.ok(endsBeforeStart('2021', 'Dec 2019'))
+  assert.ok(endsBeforeStart('09/2020', '03/2020'))
+  assert.ok(!endsBeforeStart('Mar 2023', 'Present'))
+  assert.ok(!endsBeforeStart('Jun 2021', 'Mar 2023'))
+  assert.ok(!endsBeforeStart('2023', 'Jan 2023'))
+  const cv = createExample()
+  const entry = cv.sections.find(section => section.kind === 'experience')!.entries[1]
+  assert.ok(!reviewDocument(cv).some(finding => finding.field === 'end'))
+  entry.fields.end = 'Jan 2020'
+  assert.ok(reviewDocument(cv).some(finding => finding.entryId === entry.id && finding.field === 'end'))
 })

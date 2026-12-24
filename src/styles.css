@@ -232,6 +232,17 @@ h1, h2, h3, p { margin: 0; }
 .preview-toolbar select { width: auto; }
 .preview-scroll { flex: 1; min-height: 0; overflow: auto; padding: 25px; background-image: radial-gradient(#8da6df52 1px, transparent 1px); background-size: 16px 16px; }
 .paper-frame { margin-inline: auto; box-shadow: 0 10px 32px #223c7b29; }
+/* Printed pages hold (page height - 2 x margin) of content each, starting below the top margin.
+   Browsers may break earlier to keep an entry heading with its text, so the lines are approximate. */
+@media screen {
+  .paper-frame.has-page-breaks .paper { position: relative; }
+  .paper-frame.has-page-breaks .paper::after {
+    --page-content: calc(var(--cv-height) - 2 * var(--cv-margin));
+    content: ''; position: absolute; inset: var(--cv-margin) 0; z-index: 2; pointer-events: none;
+    background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--page-content) - 2px), #2749da99 calc(var(--page-content) - 2px) var(--page-content));
+    mask: repeating-linear-gradient(to right, #000 0 7px, transparent 7px 12px);
+  }
+}
 .preview-note { width: fit-content; max-width: 100%; margin: 13px auto 0; padding: 4px 9px; color: var(--muted); background: #f3f6ff; border-radius: 6px; font-size: .81rem; text-align: center; }
 
 dialog { width: min(calc(100% - 28px), 500px); max-height: calc(100dvh - 28px); padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); box-shadow: 0 24px 80px #101d5570; }

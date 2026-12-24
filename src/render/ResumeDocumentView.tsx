@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { contactInfo, describeEntry, hasEntry, isTextSection, personalValue, safeURL, sectionMainText, visibleSections, type ResumeDocument, type Section } from '../domain/resume'
+import { contactInfo, describeEntry, hasEntry, isTextSection, personalValue, safeURL, sectionHeading, sectionMainText, visibleSections, type ResumeDocument, type Section } from '../domain/resume'
 import { filledCustomFields, type FieldLayout } from '../domain/fields'
 import { getTemplate } from '../domain/templates'
 import './paper.css'
@@ -22,7 +22,7 @@ export function pagePixels(pageSize: ResumeDocument['appearance']['pageSize']) {
 function DocumentSection({ section, listSkills }: { section: Section; listSkills?: boolean }) {
   const text = isTextSection(section) ? sectionMainText(section) : ''
   return <section className="cv-section" data-kind={section.kind}>
-    <h2 className="cv-section-title">{section.title.trim() || 'Custom section'}</h2>
+    <h2 className="cv-section-title">{sectionHeading(section)}</h2>
     {text && (section.kind === 'skills' && listSkills
       ? <ul className="cv-skill-list">{text.split(', ').map((skill, index) => <li key={index}>{skill}</li>)}</ul>
       : <p className="cv-section-text">{text}</p>)}

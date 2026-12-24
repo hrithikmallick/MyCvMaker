@@ -24,6 +24,9 @@ npm run preview
 Deploy the contents of `build/` to a static host. The app uses hash navigation, so editor links can be opened or reloaded without server rewrites. Serve the build over HTTP or HTTPS.
 The build includes `third-party-licenses.md` for the app bundle and `docx-third-party-licenses.md` for the DOCX worker. Update the worker notices when its dependencies change.
 
+- **Offline and install.** The build emits `sw.js`, a service worker generated from `src/sw.js` by the plugin in `vite.config.ts`. It caches every built file, so the app and resume import keep working offline. `public/manifest.webmanifest` and its icons let browsers install the app. A new deployment takes over once every open tab of the old version is closed. The service worker is not registered under `npm run dev`.
+- **Security headers.** `index.html` sets a Content Security Policy that allows only the app's own files. `customHttp.yml` adds the response headers a `<meta>` tag cannot set, such as `frame-ancestors`, for AWS Amplify Hosting. After deploying, confirm them with `curl -I https://<your-app-domain>/`. Other hosts need the same headers configured.
+
 Run the production build through the Chromium browser tests with these commands.
 
 ```sh
@@ -47,12 +50,13 @@ npm run test:e2e
 ## Tailor and export
 
 - In the **Content** panel, use **Add field** in Personal details, any section, or an individual entry to add short text, long text, or a web link. Use the minus button beside a field to remove it from the editor and CV. The **Add field** dialog can restore removed fields and their previous values. JSON backups retain those values for restoration. To discard a removed custom field and free a slot, choose **Delete saved field** beside it.
+- Every section has a **Section heading** field. Rename a built-in heading, for example **Experience** to **Work History** or into another language. Clear the field to restore the default.
 - In **Content → Personal details**, add or replace an optional JPEG, PNG, or WebP photo. Adjust the crop and choose a circle or rounded square. **Show photo on CV** controls the preview and PDF. JSON backups include the saved photo, and TXT exports contain the CV text.
 - In **Design**, Horizon uses a tinted header, Ledger aligns dates to the right of entries, and Studio highlights serif headings. All templates use the same saved CV content.
 - **Design → Template layout** filters the gallery by column count. Harbor Slate, Silver Grove, Marigold, and Evergreen group selected sections in a side column. Porcelain, Blue Crest, Soft Quartz, and Jade Line offer distinct one-column layouts. Section order within each column follows the editor. Your profile photo setting controls whether it appears in the live CV and PDF.
 - Use the **Tailor** panel to copy a draft for a specific job. Paste a job description, select suggested terms or enter your own terms, and review which visible sections contain them.
-- Use **Review** to find formatting and content issues. The plain-text preview reflects the visible content in reading order. The checks use local rules that help with review before applying.
-- Use **Export → Save as PDF** to open the browser print dialog. Select **Save as PDF**, confirm A4 or Letter, turn off browser-added headers and footers if shown, and review every page. Print layout can vary by browser. TXT and JSON are downloadable directly from the export dialog.
+- Use **Review** to find formatting and content issues, such as fewer than three skills or an end date before its start date. The plain-text preview reflects the visible content in reading order. The checks use local rules that help with review before applying.
+- Use **Export → Save as PDF** to open the browser print dialog. Select **Save as PDF**, confirm A4 or Letter, turn off browser-added headers and footers if shown, and review every page. Print layout can vary by browser. When the CV runs past one page, dashed lines in the live preview mark approximate page breaks. TXT, JSON, and DOCX are downloadable directly from the export dialog. The DOCX uses a single-column, text-only layout with your font, accent color, margins, and paper size. It leaves out the profile photo so job portals can parse it.
 
 ## Project structure
 

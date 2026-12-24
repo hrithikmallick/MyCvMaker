@@ -49,6 +49,10 @@ export function sectionLabel(section: Section) {
   return section.kind === 'custom' ? section.title.trim() || 'Custom section' : sectionDefs[section.kind].label
 }
 
+export function sectionHeading(section: Section) {
+  return section.title.trim() || (section.kind === 'custom' ? 'Custom section' : sectionDefs[section.kind].heading)
+}
+
 export function isTextSection(section: Section) {
   return section.kind === 'summary' || section.kind === 'skills'
 }
@@ -80,7 +84,7 @@ function makeDocument(name: string): ResumeDocument {
 }
 
 export function makeSection(kind: SectionKind, title = ''): Section {
-  return { id: newId(), kind, title: kind === 'custom' ? title : sectionDefs[kind].heading, visible: true, text: '', entries: [] }
+  return { id: newId(), kind, title: (title.trim() || kind === 'custom') ? title : sectionDefs[kind].heading, visible: true, text: '', entries: [] }
 }
 
 export function makeEntry(kind: SectionKind): Entry {
@@ -252,6 +256,6 @@ export function personalText(document: ResumeDocument) {
 export function plainText(document: ResumeDocument) {
   return [
     personalText(document),
-    ...visibleSections(document).map(section => `${section.title.trim() || 'Custom section'}\n${sectionText(section)}`),
+    ...visibleSections(document).map(section => `${sectionHeading(section)}\n${sectionText(section)}`),
   ].filter(Boolean).join('\n\n')
 }
