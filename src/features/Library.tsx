@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { createBlank, createExample, templates, type ResumeDocument } from '../domain/resume'
 import { readBackup, downloadBackup } from '../storage/files'
-import { Brand, Field, Modal, Thumbnail } from './components'
+import { Brand, createPhotoExample, Field, Modal, Thumbnail } from './components'
 import { ResumeImportDialog } from './ResumeImportDialog'
 
 type Action = { mode: 'rename' | 'delete'; draft: ResumeDocument }
@@ -26,6 +26,10 @@ export function Library({ drafts, loading, notice, open, create, rename, duplica
     catch (error) { setMessage(error instanceof Error ? error.message : 'That change could not be completed.') }
     finally { setBusy(false) }
   }
+  const examples = <div className="actions example-actions">
+    <button type="button" className="button secondary" disabled={busy} onClick={() => void run(() => create(createExample()))}>Open example CV</button>
+    <button type="button" className="button secondary" disabled={busy} onClick={() => void run(() => create(createPhotoExample()))}>Open photo example</button>
+  </div>
   return <>
     <header className="app-bar library-bar"><div className="bar-inner"><Brand onClick={() => window.scrollTo(0, 0)} /><div className="local-badge"><span /> Local workspace</div></div></header>
     <main className="library">
@@ -46,7 +50,7 @@ export function Library({ drafts, loading, notice, open, create, rename, duplica
       {message && <p className="notice warning" role="alert">{message}</p>}
       {loading ? <p role="status">Opening your drafts…</p> : drafts.length ? <>
         <div className="library-subheading"><div><h2>Drafts</h2><span>{drafts.length} {drafts.length === 1 ? 'CV' : 'CVs'}</span></div>
-          <button type="button" className="button secondary sample-button" disabled={busy} onClick={() => void run(() => create(createExample()))}>Open an example CV <span aria-hidden="true">↗</span></button>
+          {examples}
         </div>
         <div className="draft-grid">
           {drafts.map(draft => <article className="draft-card" key={draft.id}>
@@ -65,7 +69,7 @@ export function Library({ drafts, loading, notice, open, create, rename, duplica
         </div>
       </> : <section className="library-empty">
         <div className="empty-copy"><h2>Build your first CV</h2><p>Start from a blank draft or see how a finished CV comes together.</p>
-          <button type="button" className="button secondary" disabled={busy} onClick={() => void run(() => create(createExample()))}>Open example CV <span aria-hidden="true">↗</span></button>
+          {examples}
         </div>
         <div className="empty-preview"><Thumbnail template="editorial" /></div>
       </section>}

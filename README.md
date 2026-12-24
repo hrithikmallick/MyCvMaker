@@ -36,7 +36,7 @@ npm run test:e2e
 
 ## Manage drafts and backups
 
-- **My CVs** lets you start blank, open a fictional example, rename, duplicate, and import existing backups, including those from when the app was called ResumeKit. Duplicated drafts can be edited independently.
+- **My CVs** lets you start blank, open a fictional example with or without a photo, rename, duplicate, and import existing backups, including those from when the app was called ResumeKit. Duplicated drafts can be edited independently.
 - The editor shows when changes are saved in IndexedDB. When another tab saves a newer revision, reload the saved draft or keep your current changes as a copy.
 - Download a JSON backup from **Export**. Use **Import backup** on another browser, browser profile, or site address. Importing creates a new draft. JSON backups can contain personal information. Check **Include job description in JSON backup** to carry over the pasted text.
 - MyCvMaker reads v1 backups from the original prototype. If both apps use the same origin, the first run automatically imports the prototype's saved draft once. If the prototype runs on a different port or site, use **File → Export JSON backup** in the prototype and import that file from **My CVs**.
@@ -56,7 +56,7 @@ npm run test:e2e
 - **Design → Template layout** filters the gallery by column count. Harbor Slate, Silver Grove, Marigold, and Evergreen group selected sections in a side column. Porcelain, Blue Crest, Soft Quartz, and Jade Line offer distinct one-column layouts. Section order within each column follows the editor. Your profile photo setting controls whether it appears in the live CV and PDF.
 - Use the **Tailor** panel to copy a draft for a specific job. Paste a job description, select suggested terms or enter your own terms, and review which visible sections contain them.
 - Use **Review** to find formatting and content issues, such as fewer than three skills or an end date before its start date. The plain-text preview reflects the visible content in reading order. The checks use local rules that help with review before applying.
-- Use **Export → Save as PDF** to open the browser print dialog. Select **Save as PDF**, confirm A4 or Letter, turn off browser-added headers and footers if shown, and review every page. Print layout can vary by browser. When the CV runs past one page, dashed lines in the live preview mark approximate page breaks. TXT, JSON, and DOCX are downloadable directly from the export dialog. The DOCX uses a single-column, text-only layout with your font, accent color, margins, and paper size. It leaves out the profile photo so job portals can parse it.
+- Use **Export → Download PDF** to download the preview’s layout, colors, and photo on A4 or Letter. The PDF includes selectable text and clickable web links. If the CV is longer than one page, dashed lines mark the breaks and the export dialog shows the page count. The download includes every page. TXT, JSON, and DOCX are also available. DOCX uses a single-column, text-only layout with your font, accent color, margins, and paper size.
 
 ## Project structure
 

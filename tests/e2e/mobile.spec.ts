@@ -31,7 +31,7 @@ test('keeps navigation reachable and styling and export discoverable on a 320px 
 
   await page.getByRole('button', { name: 'Export', exact: true }).click()
   const exportDialog = page.getByRole('dialog', { name: 'Export CV' })
-  const pdf = exportDialog.getByRole('button', { name: 'Save as PDF', exact: true })
+  const pdf = exportDialog.getByRole('button', { name: 'Download PDF', exact: true })
   const word = exportDialog.getByRole('button', { name: 'Download DOCX', exact: true })
   await expect(pdf).toBeInViewport()
   await expect(word).toBeInViewport()

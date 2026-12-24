@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MutableRefObject } from 'react'
-import { personalValue, plainText, templates, type ResumeDocument } from '../domain/resume'
+import { plainText, templates, type ResumeDocument } from '../domain/resume'
 import type { Finding } from '../domain/review'
 import { pagePixels, ResumeDocumentView } from '../render/ResumeDocumentView'
-import { downloadBackup, downloadDocx, downloadText } from '../storage/files'
+import { measurePdfPages } from '../render/pdfLayout'
+import { downloadBackup, downloadDocx, downloadPdf, downloadText } from '../storage/files'
 import { Brand, Modal } from './components'
 import { ContentPanel, type FocusTarget } from './ContentPanel'
 import { DesignPanel } from './DesignPanel'
@@ -28,12 +29,15 @@ export function Editor({ initial, database, startPanel = 'Content', guard, onHom
   const [notice, setNotice] = useState('')
   const [zoom, setZoom] = useState('fit')
   const [scale, setScale] = useState(1)
-  const [overflow, setOverflow] = useState(false)
+  const [pageBreaks, setPageBreaks] = useState<number[]>([])
+  const [generatingPdf, setGeneratingPdf] = useState(false)
   const editor = useRef<HTMLDivElement>(null)
   const preview = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLDivElement>(null)
   const { width, height } = pagePixels(draft.appearance.pageSize)
+  const pageCount = pageBreaks.length + 1
   const hasText = useMemo(() => !!plainText(draft), [draft])
+  const hasPdfContent = hasText || !!draft.profilePhoto?.visible
   const template = templates.find(item => item.id === draft.appearance.template)
   const saveLabel = { saved: 'Saved locally', saving: 'Saving…', error: 'Changes not saved', conflict: 'Updated in another tab' }[status]
 
@@ -53,14 +57,17 @@ export function Editor({ initial, database, startPanel = 'Content', guard, onHom
         const usable = container.clientWidth - parseFloat(styles.paddingLeft) - parseFloat(styles.paddingRight)
         setScale(zoom === 'fit' ? Math.max(.2, Math.min(1, usable / width)) : Number(zoom))
       }
-      if (paper.offsetHeight) setOverflow(paper.offsetHeight > height + 3)
+      if (paper.offsetHeight) {
+        const breaks = measurePdfPages(paper, { width, height }).slice(0, -1).map(slice => Math.round(slice.end))
+        setPageBreaks(current => current.length === breaks.length && current.every((position, index) => position === breaks[index]) ? current : breaks)
+      }
     }
     const observer = new ResizeObserver(measure)
     observer.observe(container)
     observer.observe(paper)
     measure()
     return () => observer.disconnect()
-  }, [height, mobile, width, zoom])
+  }, [draft, height, mobile, width, zoom])
 
   useLayoutEffect(() => {
     if (panel === 'Design' && target) document.getElementById(target.element)?.focus()
@@ -89,15 +96,12 @@ export function Editor({ initial, database, startPanel = 'Content', guard, onHom
     finally { setBusy(false) }
   }
 
-  function print() {
-    setExportOpen(false)
-    requestAnimationFrame(() => {
-      const title = document.title
-      try {
-        document.title = `${personalValue(draft, 'name') || draft.name || 'Resume'} - CV`
-        window.print()
-      } finally { document.title = title }
-    })
+  async function exportPdf() {
+    const paper = frame.current?.firstElementChild
+    if (!(paper instanceof HTMLElement)) return
+    setGeneratingPdf(true)
+    try { await run(() => downloadPdf(draft, paper, { width, height })) }
+    finally { setGeneratingPdf(false) }
   }
 
   return <div className={`editor-page mobile-${mobile}`}>
@@ -158,23 +162,24 @@ export function Editor({ initial, database, startPanel = 'Content', guard, onHom
           </select>
         </div>
         <div className="preview-scroll" ref={preview}>
-          <div className={`paper-frame${overflow ? ' has-page-breaks' : ''}`} ref={frame} style={{ '--paper-scale': scale, width: width * scale } as CSSProperties}>
+          {pageBreaks.length > 0 && <p className="preview-note" role="status">This CV is longer than one page. The PDF will include {pageCount} pages.</p>}
+          <div className={`paper-frame${pageBreaks.length ? ' has-page-breaks' : ''}`} ref={frame} style={{ '--paper-scale': scale, width: width * scale } as CSSProperties}>
             <ResumeDocumentView draft={draft} />
+            {pageBreaks.map(position => <span key={position} className="pdf-page-break" style={{ top: position * scale }} aria-hidden="true" />)}
           </div>
-          <p className="preview-note">{overflow ? 'This CV is longer than one page. Dashed lines mark approximate page breaks. Confirm them in the print preview.' : 'Page breaks are shown in the browser print preview.'}</p>
         </div>
       </section>
     </main>
     {exportOpen && <Modal title="Export CV" className="export-dialog" onClose={() => setExportOpen(false)}>
-      <p>PDF opens your device’s {draft.appearance.pageSize} print preview. Choose <strong>Save as PDF</strong> if available.</p>
+      <p>The {draft.appearance.pageSize} PDF uses your preview’s template, colors, and photo.</p>
       <p className="muted">DOCX downloads an editable Word file in a single-column layout.</p>
-      {overflow && <p className="notice">Review all pages in the print preview.</p>}
+      {pageBreaks.length > 0 && <p className="notice warning">Your CV spans {pageCount} pages. The download includes every page.</p>}
       {draft.example && <p className="notice">This draft includes fictional example content.</p>}
-      {!hasText && <p className="notice">Add CV text to enable PDF, Word, and TXT export.</p>}
+      {!hasText && <p className="notice">{hasPdfContent ? 'Add CV text to enable Word and TXT export.' : 'Add CV content to enable PDF, Word, and TXT export.'}</p>}
       {notice && <p className="notice warning" role="alert">{notice}</p>}
       {!!draft.targetJob?.description && <label className="checkbox-row"><input type="checkbox" checked={includeDescription} onChange={event => setIncludeDescription(event.target.checked)} /> Include job description in JSON backup</label>}
       <div className="actions modal-actions">
-        <button type="button" className="button primary" disabled={!hasText} onClick={print}>Save as PDF</button>
+        <button type="button" className="button primary" disabled={!hasPdfContent || busy} onClick={() => void exportPdf()}>{generatingPdf ? 'Preparing PDF…' : 'Download PDF'}</button>
         <button type="button" className="button secondary" disabled={!hasText || busy} onClick={() => void run(() => downloadDocx(draft))}>Download DOCX</button>
         <button type="button" className="button secondary" disabled={!hasText} onClick={() => downloadText(draft)}>Download TXT</button>
         <button type="button" className="button secondary backup-export" onClick={() => downloadBackup(draft, includeDescription)}>Download JSON</button>

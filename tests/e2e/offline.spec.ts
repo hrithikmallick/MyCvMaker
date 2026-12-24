@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test.use({ serviceWorkers: 'allow' })
 
-test('installs as an app, reopens a draft offline and exports it as DOCX', async ({ page, context }) => {
+test('installs as an app, reopens a draft offline and exports it as DOCX and PDF', async ({ page, context }) => {
   await page.goto('/')
   const manifest = await page.evaluate(async () => (await fetch(document.querySelector<HTMLLinkElement>('link[rel=manifest]')!.href)).json())
   expect(manifest).toMatchObject({ short_name: 'MyCvMaker', display: 'standalone' })
@@ -26,4 +26,9 @@ test('installs as an app, reopens a draft offline and exports it as DOCX', async
   const chunks: Buffer[] = []
   for await (const chunk of await download.createReadStream()) chunks.push(Buffer.from(chunk))
   expect(Buffer.concat(chunks).subarray(0, 2).toString()).toBe('PK')
+
+  const pdfPending = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Download PDF', exact: true }).click()
+  const pdf = await pdfPending
+  expect(pdf.suggestedFilename()).toBe('Untitled-CV.pdf')
 })

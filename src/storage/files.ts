@@ -34,3 +34,9 @@ export async function downloadDocx(draft: ResumeDocument) {
   const { buildDocx } = await import('./docxExport')
   download(draft, await buildDocx(draft), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'docx')
 }
+
+export async function downloadPdf(draft: ResumeDocument, paper: HTMLElement, size: { width: number; height: number }) {
+  const { buildPdf } = await import('./pdfExport')
+  const bytes = await buildPdf(paper, size, draft.name)
+  download(draft, Uint8Array.from(bytes), 'application/pdf', 'pdf')
+}

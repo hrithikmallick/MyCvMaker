@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
 import { getDocument, VerbosityLevel } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { createExample, makeEntry, type ResumeDocument } from '../../src/domain/resume'
 
@@ -17,7 +18,11 @@ async function importDraft(page: Page, draft: ResumeDocument) {
 }
 
 async function printedText(page: Page) {
-  const result = await page.pdf({ preferCSSPageSize: true })
+  await page.getByRole('button', { name: 'Export', exact: true }).click()
+  const pending = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Download PDF', exact: true }).click()
+  const result = await readFile(await (await pending).path())
+  await page.getByRole('button', { name: 'Close dialog', exact: true }).click()
   const task = getDocument({ data: new Uint8Array(result), useSystemFonts: true, verbosity: VerbosityLevel.ERRORS })
   try {
     const pdf = await task.promise

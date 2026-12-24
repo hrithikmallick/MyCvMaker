@@ -164,7 +164,8 @@ test('moves from review to the right field and supports editing at 320px', async
   await page.getByRole('button', { name: 'Professional summary', exact: true }).click()
   await page.getByLabel('Summary', { exact: true }).fill('A long sample line for mobile print review.\n'.repeat(100))
   await page.getByRole('button', { name: 'Export' }).click()
-  await expect(page.getByRole('dialog')).toContainText('Review all pages in the print preview.')
+  await expect(page.getByRole('dialog')).toContainText(/Your CV spans \d+ pages/)
+  await expect(page.getByRole('button', { name: 'Download PDF', exact: true })).toBeEnabled()
 })
 
 test('offers a recovery copy when another tab saves a newer revision', async ({ page, context }) => {
@@ -377,10 +378,28 @@ test('prints Letter and A4, including a CV entry longer than one page', async ({
   await page.getByRole('button', { name: 'Compact', exact: true }).click()
   await expect(page.getByLabel('Paper size', { exact: true })).toHaveValue('Letter')
   expect((await page.pdf({ preferCSSPageSize: true })).toString('latin1')).toMatch(/\/MediaBox\s*\[0 0 612 792\]/)
-  await page.evaluate(() => { window.print = () => { document.documentElement.dataset.printInvoked = document.title } })
+  await page.evaluate(() => { window.print = () => { document.documentElement.dataset.printInvoked = 'true' } })
   await page.getByRole('button', { name: 'Export', exact: false }).click()
-  await page.getByRole('button', { name: 'Save as PDF', exact: true }).click()
-  await expect(page.locator('html')).toHaveAttribute('data-print-invoked', 'Zoë 佐藤 - CV')
+  const dialog = page.getByRole('dialog', { name: 'Export CV' })
+  const warning = dialog.getByText(/Your CV spans \d+ pages/)
+  const expectedPages = Number((await warning.innerText()).match(/\d+/)?.[0])
+  const button = dialog.getByRole('button', { name: 'Download PDF', exact: true })
+  await expect(button).toBeEnabled()
+  const pending = page.waitForEvent('download')
+  await button.click()
+  const file = await pending
+  expect(file.suggestedFilename()).toBe('Untitled-CV.pdf')
+  const chunks: Buffer[] = []
+  for await (const chunk of await file.createReadStream()) chunks.push(Buffer.from(chunk))
+  const pdf = Buffer.concat(chunks)
+  expect(pdf.toString('latin1')).toMatch(/\/MediaBox\s*\[ 0 0 612 792 \]/)
+  expect([...pdf.toString('latin1').matchAll(/\/Type\s*\/Page\b/g)]).toHaveLength(expectedPages)
+  const extracted = await pdfText(pdf)
+  expect(extracted).toContain('Zoë 佐藤')
+  expect(extracted).toContain('Result 110 improved access')
+  expect(extracted).not.toMatch(/127\.0\.0\.1|MyCvMaker|\d+\/\d+\/\d+/)
+  expect(pdf.toString('latin1')).toContain('https://example.com/portfolio')
+  await expect(page.locator('html')).not.toHaveAttribute('data-print-invoked', 'true')
 })
 
 test('renames a built-in section heading and falls back to the default when cleared', async ({ page }) => {
