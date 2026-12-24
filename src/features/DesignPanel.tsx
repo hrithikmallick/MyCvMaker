@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { adjustAppearance, colorPresets, fonts, switchTemplate, templateAppearance, templates, type Appearance, type ResumeDocument, type StyleKey } from '../domain/resume'
 import type { Edit } from './ContentPanel'
 import { Thumbnail } from './components'
@@ -11,6 +11,7 @@ const sliders = [
 export function DesignPanel({ draft, edit }: { draft: ResumeDocument; edit: Edit }) {
   const style = draft.appearance
   const [layout, setLayout] = useState('all')
+  const styleHeading = useRef<HTMLHeadingElement>(null)
   const gallery = templates.filter(template => layout === 'all' || (layout === 'two-column' ? !!template.layout : !template.layout))
   function setStyle<K extends StyleKey | 'pageSize'>(key: K, value: Appearance[K]) {
     edit(current => ({ ...current, appearance: adjustAppearance(current.appearance, key, value) }), `style-${key}`)
@@ -24,6 +25,10 @@ export function DesignPanel({ draft, edit }: { draft: ResumeDocument; edit: Edit
             <option value="all">All layouts</option><option value="two-column">Two columns</option><option value="one-column">One column</option>
           </select>
         </div>
+        <button type="button" className="text-button style-shortcut" onClick={() => {
+          styleHeading.current?.focus({ preventScroll: true })
+          styleHeading.current?.scrollIntoView({ block: 'start' })
+        }}>Style settings <span aria-hidden="true">↓</span></button>
       </div>
       <div className="template-grid">{gallery.map(template => <button type="button" key={template.id} className="template-choice" aria-pressed={style.template === template.id}
         aria-labelledby={`template-name-${template.id}`} aria-describedby={`template-detail-${template.id}`} onClick={() => edit(current => ({ ...current, appearance: switchTemplate(current.appearance, template.id) }))}>
@@ -31,7 +36,7 @@ export function DesignPanel({ draft, edit }: { draft: ResumeDocument; edit: Edit
       </button>)}</div>
     </section>
     <section className="settings-card" aria-label="Style settings">
-      <h2 className="panel-title">Style settings</h2>
+      <h2 className="panel-title" ref={styleHeading} tabIndex={-1}>Style settings</h2>
       <div className="fields">
         <div className="field"><label htmlFor="style-font">Font family</label>
           <select id="style-font" value={style.font} onChange={event => setStyle('font', event.target.value)}>{fonts.map(font => <option key={font}>{font}</option>)}</select></div>

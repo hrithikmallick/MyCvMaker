@@ -153,7 +153,7 @@
     border: 0 !important;
     box-shadow: none !important;
   }
-  .app-bar, .editor-panel, .editor-tabs, .workspace-heading, .preview-toolbar, .preview-note, .mobile-switch, dialog { display: none !important; }
+  .app-bar, .editor-panel, .editor-tabs, .workspace-heading, .preview-toolbar, .preview-note, dialog { display: none !important; }
   .paper-frame .paper {
     zoom: 1;
     width: auto;

@@ -63,21 +63,23 @@ export function ResumeImportDialog({ onClose, create }: { onClose: () => void; c
       <div className="actions modal-actions"><button type="button" className="button secondary" onClick={onClose}>Cancel</button>
         <button type="button" className="button primary" disabled={reading} onClick={() => input.current?.click()}>Choose PDF or DOCX</button></div>
     </> : <>
-      <h3 ref={reviewHeading} tabIndex={-1} className="import-file-name">{review.fileName}</h3>
-      <p className="muted">Check the detected fields before opening a new draft.</p>
+      <div className="import-file-row">
+        <h3 ref={reviewHeading} tabIndex={-1} className="import-file-name">{review.fileName}</h3>
+        <button type="button" className="text-button" disabled={reading || saving} onClick={() => input.current?.click()}>Choose another file</button>
+      </div>
+      <p className="muted">Check the detected fields before saving.</p>
       {review.notices.map(notice => <p className="notice warning" key={notice}>{notice}</p>)}
       {(!review.draft.personal.name.trim() || !review.draft.personal.email.trim()) && <p className="notice">Some contact fields were left blank. You can fill them in now or in the editor.</p>}
       {review.draft.sections.some(section => section.entries.some(entry => entry.fields.title === 'Unclassified text from import')) && <p className="notice">Unclassified text is in the hidden Additional information section. You can edit it and choose whether to show it.</p>}
       <div className="resume-import-layout">
+        <details className="import-source"><summary>Extracted text</summary><pre>{review.source}</pre></details>
         <section className="panel-stack import-editor" aria-label="Editable imported details" inert={saving}>
           <Field id="import-draft-name" label="CV name" value={review.draft.name} maxLength={80} onChange={name => setReview(current => current && ({ ...current, draft: { ...current.draft, name } }))} />
           <ContentPanel key={review.draft.id} draft={review.draft} edit={update => setReview(current => current && ({ ...current, draft: update(current.draft) }))} />
         </section>
-        <details className="import-source"><summary>Extracted text</summary><pre>{review.source}</pre></details>
       </div>
       {!plainText(review.draft) && <p className="notice">Add a contact field or some CV content to continue. You can copy details from the extracted text.</p>}
       <div className="actions modal-actions import-review-actions">
-        <button type="button" className="button secondary" disabled={reading || saving} onClick={() => input.current?.click()}>Choose another file</button>
         <button type="button" className="button secondary" disabled={saving} onClick={onClose}>Cancel</button>
         <button type="button" className="button primary" disabled={reading || saving || !plainText(review.draft)} onClick={() => void save(review.draft)}>{saving ? 'Creating draft…' : 'Create CV draft'}</button>
       </div>

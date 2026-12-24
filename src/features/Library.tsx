@@ -32,9 +32,9 @@ export function Library({ drafts, loading, notice, open, create, rename, duplica
       <div className="library-heading">
         <div><h1>My CVs</h1><p>Create a CV and keep a separate draft for each application.</p></div>
         <div className="actions">
+          <button type="button" className="button primary" disabled={busy || loading} onClick={() => void run(() => create(createBlank()))}><span aria-hidden="true">＋</span> New CV</button>
           <button type="button" className="button secondary" disabled={busy || loading} onClick={() => setImportOpen(true)}>Import resume</button>
           <button type="button" className="button secondary" disabled={busy || loading} onClick={() => input.current?.click()}>Import backup</button>
-          <button type="button" className="button primary" disabled={busy || loading} onClick={() => void run(() => create(createBlank()))}><span aria-hidden="true">＋</span> New CV</button>
         </div>
       </div>
       <input ref={input} type="file" accept=".json,application/json" aria-label="CV backup file" hidden onChange={event => {

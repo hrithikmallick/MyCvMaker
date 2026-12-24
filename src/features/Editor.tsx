@@ -29,6 +29,7 @@ export function Editor({ initial, database, startPanel = 'Content', guard, onHom
   const [zoom, setZoom] = useState('fit')
   const [scale, setScale] = useState(1)
   const [overflow, setOverflow] = useState(false)
+  const editor = useRef<HTMLDivElement>(null)
   const preview = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLDivElement>(null)
   const { width, height } = pagePixels(draft.appearance.pageSize)
@@ -73,6 +74,13 @@ export function Editor({ initial, database, startPanel = 'Content', guard, onHom
     setMobile('edit')
   }
 
+  function selectPanel(next: Panel) {
+    if (next !== panel) editor.current?.scrollTo(0, 0)
+    setTarget(undefined)
+    setPanel(next)
+    setMobile('edit')
+  }
+
   async function run(work: () => Promise<void>) {
     setBusy(true)
     setNotice('')
@@ -103,24 +111,25 @@ export function Editor({ initial, database, startPanel = 'Content', guard, onHom
         edit(current => ({ ...current, name }), 'draft-name')
       }} onBlur={() => { if (!draft.name.trim()) edit(current => ({ ...current, name: 'Untitled CV' }), 'draft-name') }} />
       <span className="save-label" data-state={status} role="status"><span />{saveLabel}</span>
-      <button type="button" className="button primary export-button" onClick={() => { setIncludeDescription(false); setExportOpen(true) }}><span aria-hidden="true">↓</span> Export</button>
+      <button type="button" className="button primary export-button" onClick={() => { setNotice(''); setIncludeDescription(false); setExportOpen(true) }}><span aria-hidden="true">↓</span> Export</button>
     </div></header>
-    <div className="mobile-switch" aria-label="Editor view">
-      <button type="button" aria-pressed={mobile === 'edit'} onClick={() => setMobile('edit')}>Edit</button>
-      <button type="button" aria-pressed={mobile === 'preview'} onClick={() => setMobile('preview')}>Preview</button>
-    </div>
     <main className="workspace">
-      <nav className="editor-tabs" aria-label="Editor panels">{panelNames.map(name => <button type="button" key={name} aria-pressed={panel === name} onClick={() => { setTarget(undefined); setPanel(name) }}>
-        <span className="nav-icon" aria-hidden="true">{panelSymbols[name]}</span>{name}
-      </button>)}</nav>
-      <section className="editor-panel" aria-label="CV editor">
+      <nav className="editor-tabs" aria-label="Editor panels">
+        {panelNames.map(name => <button type="button" key={name} aria-pressed={panel === name} aria-controls="cv-editor" onClick={() => selectPanel(name)}>
+          <span className="nav-icon" aria-hidden="true">{panelSymbols[name]}</span>{name}
+        </button>)}
+        <button type="button" className="preview-toggle" aria-controls={mobile === 'edit' ? 'cv-preview' : 'cv-editor'} onClick={() => setMobile(mobile === 'edit' ? 'preview' : 'edit')}>
+          <span className="nav-icon" aria-hidden="true">{mobile === 'edit' ? '▤' : '✎'}</span>{mobile === 'edit' ? 'Preview' : 'Edit'}
+        </button>
+      </nav>
+      <section className="editor-panel" id="cv-editor" aria-label="CV editor">
         <div className="editor-top">
           <div className="workspace-heading"><h1>CV editor</h1><div className="actions history-buttons">
             <button type="button" className="icon-button" aria-label="Undo" title="Undo" disabled={!canUndo} onClick={undo}>↶</button>
             <button type="button" className="icon-button" aria-label="Redo" title="Redo" disabled={!canRedo} onClick={redo}>↷</button>
           </div></div>
         </div>
-        <div className="editor-body">
+        <div className="editor-body" ref={editor}>
           {notice && <p className="notice warning" role="alert">{notice}</p>}
           {(status === 'error' || status === 'conflict') && <div className="notice warning" role="alert">
             <p>{status === 'conflict' ? 'This CV changed in another tab or was removed. Keep your edits as a copy or reload the saved version.' : 'Browser storage could not save this draft. You can export a JSON backup.'}</p>
@@ -141,7 +150,7 @@ export function Editor({ initial, database, startPanel = 'Content', guard, onHom
           }) }} />}
         </div>
       </section>
-      <section className="preview-pane" aria-label="Live preview">
+      <section className="preview-pane" id="cv-preview" aria-label="Live preview">
         <div className="preview-toolbar"><div className="preview-heading"><span className="preview-symbol" aria-hidden="true">▤</span><div><h2>Live preview</h2><p>{template?.name} · {draft.appearance.pageSize}</p></div></div>
           <label className="sr-only" htmlFor="preview-zoom">Preview zoom</label><select id="preview-zoom" value={zoom} onChange={event => setZoom(event.target.value)}>
             <option value="fit">Fit to view</option><option value="0.65">65%</option><option value="0.8">80%</option><option value="1">100%</option>
@@ -155,18 +164,19 @@ export function Editor({ initial, database, startPanel = 'Content', guard, onHom
         </div>
       </section>
     </main>
-    {exportOpen && <Modal title="Export CV" onClose={() => setExportOpen(false)}>
-      <p>Print on {draft.appearance.pageSize}. In the print dialog, choose <strong>Save as PDF</strong> and turn off browser headers and footers if shown.</p>
-      <p className="muted">The Word file uses a single-column, text-only layout that job portals read reliably.</p>
+    {exportOpen && <Modal title="Export CV" className="export-dialog" onClose={() => setExportOpen(false)}>
+      <p>PDF opens your device’s {draft.appearance.pageSize} print preview. Choose <strong>Save as PDF</strong> if available.</p>
+      <p className="muted">DOCX downloads an editable Word file in a single-column layout.</p>
       {overflow && <p className="notice">Review all pages in the print preview.</p>}
       {draft.example && <p className="notice">This draft includes fictional example content.</p>}
-      {!hasText && <p className="notice">Add CV text to enable PDF and TXT export.</p>}
+      {!hasText && <p className="notice">Add CV text to enable PDF, Word, and TXT export.</p>}
+      {notice && <p className="notice warning" role="alert">{notice}</p>}
       {!!draft.targetJob?.description && <label className="checkbox-row"><input type="checkbox" checked={includeDescription} onChange={event => setIncludeDescription(event.target.checked)} /> Include job description in JSON backup</label>}
       <div className="actions modal-actions">
-        <button type="button" className="button secondary" onClick={() => downloadBackup(draft, includeDescription)}>Download JSON</button>
-        <button type="button" className="button secondary" disabled={!hasText} onClick={() => downloadText(draft)}>Download TXT</button>
-        <button type="button" className="button secondary" disabled={!hasText || busy} onClick={() => void run(() => downloadDocx(draft))}>Download DOCX</button>
         <button type="button" className="button primary" disabled={!hasText} onClick={print}>Save as PDF</button>
+        <button type="button" className="button secondary" disabled={!hasText || busy} onClick={() => void run(() => downloadDocx(draft))}>Download DOCX</button>
+        <button type="button" className="button secondary" disabled={!hasText} onClick={() => downloadText(draft)}>Download TXT</button>
+        <button type="button" className="button secondary backup-export" onClick={() => downloadBackup(draft, includeDescription)}>Download JSON</button>
       </div>
     </Modal>}
   </div>

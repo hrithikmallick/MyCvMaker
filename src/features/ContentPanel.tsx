@@ -57,12 +57,12 @@ export function ContentPanel({ draft, edit, target }: ContentProps) {
         </button>
       </div>
       <div className="section-body" id="section-personal" hidden={!expanded.has('personal')}>
-        <PhotoControl photo={draft.profilePhoto} onChange={(profilePhoto, group) => edit(current => ({ ...current, profilePhoto }), group)} />
         <EditableFields label="Personal details" prefix="personal" layout={draft.personalLayout}
           update={(change, key) => edit(current => ({ ...current, personalLayout: change(current.personalLayout) }), key)}
           fields={personalFields.map(([key, label, type, placeholder]) => ({ key, id: `field-${key}`, label, type, placeholder, value: draft.personal[key] ?? '',
             onChange: value => edit(current => ({ ...current, personal: { ...current.personal, [key]: value } }), `personal-${key}`),
           }))} />
+        <PhotoControl photo={draft.profilePhoto} onChange={(profilePhoto, group) => edit(current => ({ ...current, profilePhoto }), group)} />
       </div>
     </section>
     {draft.sections.map((section, index) => {
