@@ -58,13 +58,84 @@
 .paper-horizon .cv-section-title { border-width: 2px; }
 .paper-ledger .cv-header { padding-bottom: 9px; border-bottom: 3px double var(--cv-accent); }
 .paper-ledger .cv-section-title { border-bottom: 1px dotted var(--cv-accent); letter-spacing: .09em; text-transform: uppercase; font-size: .93em; }
-.paper-ledger .cv-entry-heading:has(.cv-date) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 31%); gap: 0 13px; }
-.paper-ledger .cv-entry-heading > :not(.cv-date) { grid-column: 1; }
-.paper-ledger .cv-date { grid-column: 2; grid-row: 1 / span 2; text-align: right; }
 .paper-studio .cv-header { padding: 5px 0 8px 13px; border-left: 3px solid var(--cv-accent); }
 .paper-studio .cv-name { font-size: 2.56em; font-weight: 500; letter-spacing: -.04em; }
 .paper-studio .cv-headline { font-weight: 400; font-style: italic; }
 .paper-studio .cv-section-title { width: fit-content; padding: 3px 9px; border: 1px solid var(--cv-accent); border-radius: 3px; font-weight: 500; }
+
+.paper .cv-columns.has-two-columns { display: grid; grid-template-columns: minmax(0, var(--cv-side-width, 34%)) minmax(0, 1fr); gap: var(--cv-column-gap, 18px); }
+.paper:is(.paper-harbor-slate, .paper-silver-grove, .paper-evergreen) .cv-columns.has-two-columns {
+  min-height: calc(var(--cv-height) - 2 * var(--cv-margin));
+}
+.paper .cv-columns > div { min-width: 0; }
+.paper .cv-columns > div > .cv-section:first-child { margin-top: 0; }
+.paper .cv-side > .cv-header.has-photo { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+.paper .cv-side .has-photo .cv-identity { display: contents; }
+.paper .cv-side .has-photo :is(.cv-name, .cv-headline) { order: -2; }
+.paper .cv-side .cv-photo { order: -1; align-self: flex-start; margin-top: 11px; }
+.paper .cv-side .cv-contact > span { display: block; margin-top: 4px; }
+.paper .cv-side .cv-contact-separator { display: none; }
+.paper .cv-skill-list { display: grid; grid-template-columns: repeat(var(--cv-skill-columns, 2), minmax(0, 1fr)); gap: 2px 14px; margin: 4px 0 0; padding-left: 1.3em; }
+.paper .cv-skill-list li { break-inside: avoid; }
+.paper .cv-side { --cv-skill-columns: 1; }
+
+.paper:is(.paper-ledger, .paper-porcelain, .paper-blue-crest, .paper-soft-quartz, .paper-jade-line) .cv-entry-heading:has(.cv-date) {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 29%); gap: 0 12px;
+}
+.paper:is(.paper-ledger, .paper-porcelain, .paper-blue-crest, .paper-soft-quartz, .paper-jade-line) .cv-entry-heading:has(.cv-date) > :not(.cv-date) { grid-column: 1; }
+.paper:is(.paper-ledger, .paper-porcelain, .paper-blue-crest, .paper-soft-quartz, .paper-jade-line) .cv-date { grid-column: 2; grid-row: 1 / span 2; text-align: right; }
+.paper:is(.paper-porcelain, .paper-marigold) .cv-header.has-photo { grid-template-columns: auto minmax(0, 1fr); }
+.paper:is(.paper-porcelain, .paper-marigold) .cv-header.has-photo .cv-photo { grid-column: 1; grid-row: 1; }
+.paper:is(.paper-porcelain, .paper-marigold) .cv-header.has-photo .cv-identity { grid-column: 2; grid-row: 1; }
+
+.paper-harbor-slate { --cv-side-width: 37%; --cv-column-gap: 20px; }
+.paper-harbor-slate .cv-side { padding: 18px 15px; background: #162e43; color: #f4f7fa; border-top: 4px solid #69abb6; }
+.paper-harbor-slate .cv-side :is(.cv-name, .cv-section-title, .cv-entry-heading, .cv-entry-heading h3, .cv-date) { color: #fff; }
+.paper-harbor-slate .cv-side .cv-section-title { border-color: #7893a2; }
+.paper-harbor-slate .cv-section-title { text-transform: uppercase; font-size: .94em; letter-spacing: .08em; }
+.paper-harbor-slate .cv-primary { padding-top: 5px; }
+
+.paper-porcelain { --cv-skill-columns: 3; }
+.paper-porcelain .cv-header { padding: 16px 18px; background: #eae9ef; border-bottom: 2px solid #c8c8d6; }
+.paper-porcelain .cv-name { font-weight: 650; }
+.paper-porcelain .cv-section-title { border: 0; background: #efeff4; padding: 4px 9px; text-align: center; font-variant: small-caps; }
+
+.paper-silver-grove { --cv-side-width: 36%; --cv-column-gap: 19px; }
+.paper-silver-grove .cv-side { padding: 18px 15px; background: #e9efeb; border-top: 3px solid var(--cv-accent); }
+.paper-silver-grove .cv-name { color: #29382f; font-size: 1.95em; }
+.paper-silver-grove .cv-side .cv-section-title { padding: 3px 6px; border: 0; background: #d9e4dd; }
+.paper-silver-grove .cv-primary { padding-top: 5px; }
+.paper-silver-grove .cv-primary .cv-section-title { border-color: #9eafa4; }
+
+.paper-marigold { --cv-side-width: 34%; --cv-column-gap: 21px; }
+.paper-marigold .cv-header { padding-bottom: 10px; border-bottom: 2px solid #d4a56b; }
+.paper-marigold .cv-side { padding-right: 12px; border-right: 1px solid #dfc4a0; }
+.paper-marigold .cv-columns:not(.has-two-columns) .cv-side { padding-right: 0; border-right: 0; }
+.paper-marigold .cv-section-title { text-transform: uppercase; font-size: .93em; letter-spacing: .08em; border-color: #bd803b; }
+
+.paper-evergreen { --cv-side-width: 38%; --cv-column-gap: 20px; }
+.paper-evergreen .cv-side { padding: 18px 15px; background: #304e43; color: #f6faf5; border-top: 4px solid #95b2a1; }
+.paper-evergreen .cv-side :is(.cv-name, .cv-section-title, .cv-entry-heading, .cv-entry-heading h3, .cv-date) { color: #fff; }
+.paper-evergreen .cv-side .cv-section-title { border-color: #a8c2b1; }
+.paper-evergreen .cv-primary { padding-top: 5px; }
+.paper-evergreen .cv-name { font-weight: 500; }
+.paper-evergreen .cv-headline { font-weight: 400; font-style: italic; }
+
+.paper-blue-crest { --cv-skill-columns: 3; }
+.paper-blue-crest .cv-header { padding: 16px 18px; border-top: 4px solid #74a7c9; color: #fff; background: #183b60; }
+.paper-blue-crest .cv-name, .paper-blue-crest .cv-contact-separator { color: #fff; }
+.paper-blue-crest .cv-section-title { width: fit-content; padding-right: 12px; border-width: 2px; }
+
+.paper-soft-quartz { background: #fcf7f8; }
+.paper-soft-quartz .cv-contact > span { display: block; }
+.paper-soft-quartz .cv-contact-separator { display: none; }
+.paper-soft-quartz .cv-name { color: #29242b; font-size: 2.38em; letter-spacing: -.05em; }
+.paper-soft-quartz .cv-section-title { border-color: #bca3ad; color: #382e36; }
+
+.paper-jade-line .cv-header { text-align: center; }
+.paper-jade-line .cv-name { font-size: 2.26em; }
+.paper-jade-line .cv-headline { font-style: italic; font-weight: 500; color: var(--cv-accent); }
+.paper-jade-line .cv-section-title { border-width: 1.5px; text-transform: uppercase; letter-spacing: .08em; }
 .paper-frame .paper { zoom: var(--paper-scale, 1); }
 
 @media print {
@@ -91,5 +162,9 @@
     box-shadow: none;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
+  }
+  .paper:is(.paper-harbor-slate, .paper-silver-grove, .paper-evergreen) .cv-columns.has-two-columns {
+    /* Leave room for print-engine rounding at the bottom of the page. */
+    min-height: calc(var(--cv-height) - 2 * var(--cv-margin) - 3px);
   }
 }

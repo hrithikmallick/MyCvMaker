@@ -198,9 +198,11 @@ h1, h2, h3, p { margin: 0; }
 .custom-heading .field { flex: 1; }
 .panel-title { margin-bottom: 9px; font-size: 1.08rem; letter-spacing: -.025em; }
 .template-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.template-gallery-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; margin-bottom: 9px; }
+.template-gallery-header .panel-title { margin-bottom: 0; }
 .template-choice { padding: 7px; border: 1px solid var(--line); border-radius: 10px; text-align: left; color: var(--ink); background: var(--surface); }
 .template-choice[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.template-choice .thumbnail { height: 111px; padding-top: 9px; border-radius: 6px; }
+.template-choice .thumbnail { height: 148px; padding-top: 7px; border-radius: 6px; }
 .template-choice .paper { zoom: .12; }
 .template-choice strong, .template-choice small { display: block; padding-inline: 3px; }
 .template-choice strong { margin-top: 6px; font-size: .87rem; }
@@ -246,6 +248,15 @@ dialog p, dialog .checkbox-row { margin-top: 9px; }
 .restore-fields .button { margin: 0 5px 5px 0; }
 .removed-custom-field { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px; }
 .removed-custom-field .text-button { min-height: 42px; }
+.resume-import-wide { width: min(calc(100% - 28px), 960px); }
+.import-file-name { margin-top: 8px; overflow-wrap: anywhere; }
+.resume-import-layout { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; gap: 16px; margin-top: 16px; }
+.import-editor { padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #f4f7ff; }
+.import-source { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); }
+.import-source summary { cursor: pointer; color: var(--ink); font-weight: 650; }
+.import-source pre { max-height: 45vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .83rem; }
+.import-review-actions { position: sticky; bottom: 0; padding: 8px 0; background: var(--surface); }
+.resume-import-wide { padding-bottom: 0; }
 
 @media (max-width: 930px) {
   .workspace { grid-template-columns: 68px minmax(310px, 365px) minmax(0, 1fr); }
@@ -254,6 +265,8 @@ dialog p, dialog .checkbox-row { margin-top: 9px; }
   .preview-scroll { padding-inline: 15px; }
 }
 @media (max-width: 740px) {
+  .resume-import-layout { grid-template-columns: minmax(0, 1fr); }
+  .import-source { grid-row: 1; }
   .bar-inner, .library { width: calc(100% - 28px); }
   .library { margin-top: 18px; }
   .library-heading { min-height: 244px; gap: 16px; padding: 22px; border-radius: 16px; }

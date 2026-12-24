@@ -1,6 +1,6 @@
 # ResumeKit
 
-ResumeKit is a frontend CV builder. Create and duplicate drafts, edit with live preview, choose from nine templates, review formatting, and export the finished CV. The browser stores your drafts, profile photos, and job descriptions locally.
+ResumeKit is a frontend CV builder. Create and duplicate drafts, edit with live preview, choose from 17 templates, review formatting, and export the finished CV. The browser stores your drafts, profile photos, and job descriptions locally.
 
 ## Run locally
 
@@ -22,6 +22,7 @@ npm run preview
 ```
 
 Deploy the contents of `build/` to a static host. The app uses hash navigation, so editor links can be opened or reloaded without server rewrites. Serve the build over HTTP or HTTPS.
+The build includes `third-party-licenses.md` for the app bundle and `docx-third-party-licenses.md` for the DOCX worker. Update the worker notices when its dependencies change.
 
 Run the production build through the Chromium browser tests with these commands.
 
@@ -37,11 +38,18 @@ npm run test:e2e
 - Download a JSON backup from **Export**. Use **Import backup** on another browser, browser profile, or site address. Importing creates a new draft. JSON backups can contain personal information. Check **Include job description in JSON backup** to carry over the pasted text.
 - ResumeKit reads v1 backups from the original prototype. If both apps use the same origin, the first run automatically imports the prototype's saved draft once. If the prototype runs on a different port or site, use **File → Export JSON backup** in the prototype and import that file from **My CVs**.
 
+## Import an existing resume
+
+- In **My CVs**, choose **Import resume** and select a text-based PDF or a DOCX up to 10 MB. PDFs can have up to 40 pages. DOCX files can expand to up to 50 MB. PDF.js and Mammoth read the file in the browser. The source file is never sent to a server.
+- Review the detected contact details, summary, experience, education, skills, projects, and certifications. Expand **Extracted text** to check the source, make corrections, then choose **Create CV draft**. Cancel to discard the import. **Import backup** continues to open ResumeKit JSON files.
+- Common English section headings work best. Confirm the order and placement of text from multi-column PDFs. Blank fields can be filled in manually. Scanned PDFs need a selectable text layer, so use a text-enabled PDF or DOCX if the scan has no text.
+
 ## Tailor and export
 
 - In the **Content** panel, use **Add field** in Personal details, any section, or an individual entry to add short text, long text, or a web link. Use the minus button beside a field to remove it from the editor and CV. The **Add field** dialog can restore removed fields and their previous values. JSON backups retain those values for restoration. To discard a removed custom field and free a slot, choose **Delete saved field** beside it.
 - In **Content → Personal details**, add or replace an optional JPEG, PNG, or WebP photo. Adjust the crop and choose a circle or rounded square. **Show photo on CV** controls the preview and PDF. JSON backups include the saved photo, and TXT exports contain the CV text.
 - In **Design**, Horizon uses a tinted header, Ledger aligns dates to the right of entries, and Studio highlights serif headings. All templates use the same saved CV content.
+- **Design → Template layout** filters the gallery by column count. Harbor Slate, Silver Grove, Marigold, and Evergreen group selected sections in a side column. Porcelain, Blue Crest, Soft Quartz, and Jade Line offer distinct one-column layouts. Section order within each column follows the editor. Your profile photo setting controls whether it appears in the live CV and PDF.
 - Use the **Tailor** panel to copy a draft for a specific job. Paste a job description, select suggested terms or enter your own terms, and review which visible sections contain them.
 - Use **Review** to find formatting and content issues. The plain-text preview reflects the visible content in reading order. The checks use local rules that help with review before applying.
 - Use **Export → Save as PDF** to open the browser print dialog. Select **Save as PDF**, confirm A4 or Letter, turn off browser-added headers and footers if shown, and review every page. Print layout can vary by browser. TXT and JSON are downloadable directly from the export dialog.
@@ -58,3 +66,7 @@ npm run test:e2e
 The built-in ImageGen tool created `src/assets/library-hero.jpg` from this prompt.
 
 > Product-mockup asset for the right half of ResumeKit's desktop library banner, wide horizontal crop. A tactile photorealistic studio still life of a crisp white professional resume page with small abstract indigo lines and a second colored sheet, hovering at slight opposing angles above a cobalt-blue desk. Folded translucent ice-blue acrylic layered behind them. Saturated ultramarine and navy backdrop with cobalt gradients and subtle grain, sharp softbox lighting, modern professional productivity brand. The main white page and shapes fill the frame with enough padding to crop horizontally. No readable text, no logos, no people, no UI, no borders, no call-to-action. This image is for in-app decoration, the interface text is implemented separately.
+
+The built-in ImageGen tool created `src/assets/template-portrait.jpg` for the template gallery from this prompt.
+
+> Square professional headshot for an original fictional résumé template preview. Person is an approachable 32-year-old woman with warm medium-brown skin, dark shoulder-length softly curled hair, a crisp ivory shirt and a charcoal blazer, centered and looking directly at the camera. Head and shoulders crop with clear margin around the head for a circular crop, plain muted blue-gray studio backdrop, subtle editorial light and realistic modern photography. No text, graphics, or logos.

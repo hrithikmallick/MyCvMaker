@@ -1,8 +1,18 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
-import { createExample, plainText, templateAppearance, type ResumeDocument } from '../domain/resume'
+import { createExample, makeEntry, plainText, templateAppearance, type ResumeDocument } from '../domain/resume'
+import { getTemplate } from '../domain/templates'
 import { ResumeDocumentView } from '../render/ResumeDocumentView'
+import templatePortrait from '../assets/template-portrait.jpg'
 
 const sample = createExample()
+sample.personal = { ...sample.personal, name: 'Maya Rahman', email: 'maya.rahman@example.com', linkedin: 'linkedin.com/in/maya-example', github: '' }
+sample.sections.find(section => section.kind === 'languages')?.entries.push(
+  { ...makeEntry('languages'), fields: { title: 'English', level: 'Fluent' } },
+  { ...makeEntry('languages'), fields: { title: 'Spanish', level: 'Professional' } },
+)
+sample.sections.find(section => section.kind === 'certifications')?.entries.push(
+  { ...makeEntry('certifications'), fields: { title: 'Cloud Fundamentals', issuer: 'Example Institute', date: '2024' } },
+)
 
 export function Brand({ onClick }: { onClick: () => void }) {
   return <button type="button" className="brand" onClick={onClick} aria-label="ResumeKit home">
@@ -13,12 +23,15 @@ export function Brand({ onClick }: { onClick: () => void }) {
 export function Thumbnail({ draft, template }: { draft?: ResumeDocument; template?: string }) {
   const document = draft && (plainText(draft) || draft.profilePhoto?.visible) ? draft : sample
   const appearance = template ? templateAppearance(template) : draft?.appearance ?? document.appearance
+  const profilePhoto = !draft && template && getTemplate(template).samplePortrait
+    ? { src: templatePortrait, visible: true, shape: 'round' as const, x: 50, y: 48 }
+    : document.profilePhoto
   return <div className="thumbnail" aria-hidden="true" inert>
-    <div className="thumbnail-paper"><ResumeDocumentView draft={{ ...document, appearance }} /></div>
+    <div className="thumbnail-paper"><ResumeDocumentView draft={{ ...document, appearance, profilePhoto }} /></div>
   </div>
 }
 
-export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function Modal({ title, onClose, children, className }: { title: string; onClose: () => void; children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   useEffect(() => {
@@ -30,7 +43,7 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
       if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus()
     }
   }, [])
-  return <dialog ref={ref} aria-labelledby={titleId} onCancel={event => { event.preventDefault(); onClose() }}>
+  return <dialog ref={ref} className={className} aria-labelledby={titleId} onCancel={event => { event.preventDefault(); onClose() }}>
     <div className="modal-header"><h2 id={titleId}>{title}</h2><button type="button" className="icon-button" aria-label="Close dialog" onClick={onClose}>×</button></div>
     {children}
   </dialog>

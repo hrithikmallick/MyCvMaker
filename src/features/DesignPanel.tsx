@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { adjustAppearance, colorPresets, fonts, switchTemplate, templateAppearance, templates, type Appearance, type ResumeDocument, type StyleKey } from '../domain/resume'
 import type { Edit } from './ContentPanel'
 import { Thumbnail } from './components'
@@ -9,13 +10,22 @@ const sliders = [
 
 export function DesignPanel({ draft, edit }: { draft: ResumeDocument; edit: Edit }) {
   const style = draft.appearance
+  const [layout, setLayout] = useState('all')
+  const gallery = templates.filter(template => layout === 'all' || (layout === 'two-column' ? !!template.layout : !template.layout))
   function setStyle<K extends StyleKey | 'pageSize'>(key: K, value: Appearance[K]) {
     edit(current => ({ ...current, appearance: adjustAppearance(current.appearance, key, value) }), `style-${key}`)
   }
   return <div className="panel-stack">
     <section aria-label="Templates">
-      <h2 className="panel-title">Templates</h2>
-      <div className="template-grid">{templates.map(template => <button type="button" key={template.id} className="template-choice" aria-pressed={style.template === template.id}
+      <div className="template-gallery-header">
+        <h2 className="panel-title">Templates</h2>
+        <div className="field"><label htmlFor="template-layout" className="sr-only">Template layout</label>
+          <select id="template-layout" value={layout} onChange={event => setLayout(event.target.value)}>
+            <option value="all">All layouts</option><option value="two-column">Two columns</option><option value="one-column">One column</option>
+          </select>
+        </div>
+      </div>
+      <div className="template-grid">{gallery.map(template => <button type="button" key={template.id} className="template-choice" aria-pressed={style.template === template.id}
         aria-labelledby={`template-name-${template.id}`} aria-describedby={`template-detail-${template.id}`} onClick={() => edit(current => ({ ...current, appearance: switchTemplate(current.appearance, template.id) }))}>
         <Thumbnail template={template.id} /><strong id={`template-name-${template.id}`}>{template.name}</strong><small id={`template-detail-${template.id}`}>{template.description}</small>
       </button>)}</div>

@@ -21,10 +21,10 @@ test('migrates older drafts while preserving text, order, hidden content, and ap
   assert.doesNotMatch(plainText(next), /Harbor Labs/)
 })
 
-test('keeps CV text stable and restores the selected template across all nine templates', () => {
+test('keeps CV text stable and restores the selected template across all seventeen templates', () => {
   const cv = createExample()
   const source = plainText(cv)
-  assert.equal(templates.length, 9)
+  assert.equal(templates.length, 17)
   for (const template of templates) {
     const restored = parseBackup({ ...cv, appearance: templateAppearance(template.id, 'Letter') })
     assert.equal(plainText(restored), source)

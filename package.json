@@ -7,11 +7,16 @@
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "node --test --test-isolation=none tests/core.test.mjs tests/resume.test.ts",
+    "test": "node --test --test-isolation=none tests/core.test.mjs tests/resume.test.ts tests/resumeImport.test.ts",
     "test:e2e": "npm run build && playwright test"
   },
-  "engines": { "node": ">=24.0.0" },
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "dependencies": {
+    "jszip": "3.10.2",
+    "mammoth": "1.13.1",
+    "pdfjs-dist": "6.5.438",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },

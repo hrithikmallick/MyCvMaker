@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { createBlank, createExample, templates, type ResumeDocument } from '../domain/resume'
 import { readBackup, downloadBackup } from '../storage/files'
 import { Brand, Field, Modal, Thumbnail } from './components'
+import { ResumeImportDialog } from './ResumeImportDialog'
 
 type Action = { mode: 'rename' | 'delete'; draft: ResumeDocument }
 const dates = new Intl.DateTimeFormat(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
@@ -14,6 +15,7 @@ export function Library({ drafts, loading, notice, open, create, rename, duplica
 }) {
   const input = useRef<HTMLInputElement>(null)
   const [dialog, setDialog] = useState<Action | null>(null)
+  const [importOpen, setImportOpen] = useState(false)
   const [name, setName] = useState('')
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
@@ -30,6 +32,7 @@ export function Library({ drafts, loading, notice, open, create, rename, duplica
       <div className="library-heading">
         <div><h1>My CVs</h1><p>Create a CV and keep a separate draft for each application.</p></div>
         <div className="actions">
+          <button type="button" className="button secondary" disabled={busy || loading} onClick={() => setImportOpen(true)}>Import resume</button>
           <button type="button" className="button secondary" disabled={busy || loading} onClick={() => input.current?.click()}>Import backup</button>
           <button type="button" className="button primary" disabled={busy || loading} onClick={() => void run(() => create(createBlank()))}><span aria-hidden="true">＋</span> New CV</button>
         </div>
@@ -68,6 +71,7 @@ export function Library({ drafts, loading, notice, open, create, rename, duplica
       </section>}
       <p className="library-footer">Drafts are saved in this browser. Export a backup to move them to another device.</p>
     </main>
+    {importOpen && <ResumeImportDialog create={create} onClose={() => setImportOpen(false)} />}
     {dialog && <Modal title={dialog.mode === 'rename' ? 'Rename CV' : 'Delete CV'} onClose={() => setDialog(null)}>
       <form onSubmit={event => {
         event.preventDefault()
