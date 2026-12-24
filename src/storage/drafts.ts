@@ -1,4 +1,4 @@
-import { migrateV1, type ResumeDocument } from '../domain/resume'
+import { migrateV1, refreshTemplateDefaults, type ResumeDocument } from '../domain/resume'
 
 const databaseName = 'resumekit'
 const legacyKey = 'resumekit-draft-v1'
@@ -40,14 +40,14 @@ function transact<T>(db: IDBDatabase, stores: string[], mode: IDBTransactionMode
 export function listDrafts(db: IDBDatabase) {
   return transact<ResumeDocument[]>(db, [draftsStore], 'readonly', (tx, done) => {
     const read = tx.objectStore(draftsStore).getAll()
-    read.onsuccess = () => done(read.result.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)))
+    read.onsuccess = () => done(read.result.map(refreshTemplateDefaults).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)))
   })
 }
 
 export function readDraft(db: IDBDatabase, id: string) {
   return transact<ResumeDocument | undefined>(db, [draftsStore], 'readonly', (tx, done) => {
     const read = tx.objectStore(draftsStore).get(id)
-    read.onsuccess = () => done(read.result)
+    read.onsuccess = () => done(read.result && refreshTemplateDefaults(read.result))
   })
 }
 

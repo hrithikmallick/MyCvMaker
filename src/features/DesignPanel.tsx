@@ -5,7 +5,7 @@ import { Thumbnail } from './components'
 
 const sliders = [
   ['fontSize', 'Body text size', 9, 13, .5, ' pt'], ['lineHeight', 'Line spacing', 1.15, 1.65, .01, '×'],
-  ['margin', 'Page margins', 10, 25, 1, ' mm'], ['gap', 'Section spacing', 6, 22, 1, ' px'],
+  ['margin', 'Page margins', 8, 25, 1, ' mm'], ['gap', 'Section spacing', 6, 22, 1, ' px'],
 ] as const
 
 export function DesignPanel({ draft, edit }: { draft: ResumeDocument; edit: Edit }) {

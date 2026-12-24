@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createDemo } from '../dist/core.mjs'
-import { adjustAppearance, createBlank, createExample, duplicateDocument, parseBackup, plainText, sectionHeading, switchTemplate, templateAppearance, templates } from '../src/domain/resume.ts'
+import { adjustAppearance, createBlank, createExample, duplicateDocument, parseBackup, plainText, refreshTemplateDefaults, sectionHeading, switchTemplate, templateAppearance, templates } from '../src/domain/resume.ts'
 import { compareJobTerms, endsBeforeStart, reviewDocument, suggestJobTerms } from '../src/domain/review.ts'
 import { setFieldEnabled } from '../src/domain/fields.ts'
 
@@ -232,4 +232,23 @@ test('review flags an end date before the start date', () => {
   assert.ok(!reviewDocument(cv).some(finding => finding.field === 'end'))
   entry.fields.end = 'Jan 2020'
   assert.ok(reviewDocument(cv).some(finding => finding.entryId === entry.id && finding.field === 'end'))
+})
+
+test('saved drafts follow updated template margins unless the user chose their own', () => {
+  const saved = createBlank()
+  saved.appearance = { ...templateAppearance('editorial'), margin: 17 }
+  assert.equal(refreshTemplateDefaults(saved).appearance.margin, 12)
+  const chosen = { ...saved, appearance: adjustAppearance(saved.appearance, 'margin', 20) }
+  assert.equal(refreshTemplateDefaults(chosen).appearance.margin, 20)
+  assert.equal(refreshTemplateDefaults(saved).appearance.template, 'editorial')
+})
+
+test('prototype backups take the current template margin unless the prototype user changed it', () => {
+  assert.equal(createExample().appearance.margin, 11)
+  assert.deepEqual(createExample().appearance.overrides, [])
+  const custom = createDemo()
+  custom.settings.margin = 20
+  const restored = parseBackup(custom)
+  assert.equal(restored.appearance.margin, 20)
+  assert.deepEqual(restored.appearance.overrides, ['margin'])
 })

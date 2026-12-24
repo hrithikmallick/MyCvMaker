@@ -1,5 +1,5 @@
 import {
-  createDemo as legacyDemo, fonts, getEntryDetails, lines, normalize, personalFields,
+  createDemo as legacyDemo, fonts, getEntryDetails, getTemplate as legacyTemplate, lines, normalize, personalFields,
   sectionDefs, skillsList, str,
 } from '../../dist/core.mjs'
 import { customFieldText, filledCustomFields, isFieldEnabled, maxCustomFields, type CustomFieldType, type FieldLayout } from './fields.ts'
@@ -74,6 +74,11 @@ export function switchTemplate(style: Appearance, id: string): Appearance {
   return { ...next, ...overrides, overrides: style.overrides }
 }
 
+// Style values the user never changed follow their template, so updated template defaults reach saved drafts.
+export function refreshTemplateDefaults(document: ResumeDocument): ResumeDocument {
+  return { ...document, appearance: switchTemplate(document.appearance, document.appearance.template) }
+}
+
 function makeDocument(name: string): ResumeDocument {
   const timestamp = new Date().toISOString()
   return {
@@ -94,7 +99,9 @@ export function makeEntry(kind: SectionKind): Entry {
 export function createBlank() { return makeDocument('Untitled CV') }
 export function createExample() { return migrateV1(legacyDemo()) }
 
-function normalizeAppearance(value: unknown): Appearance {
+// `reference` holds the defaults the backup's app used. Values that differ from it count as the user's
+// own choices; every other value follows the current template.
+function normalizeAppearance(value: unknown, reference?: Partial<Record<StyleKey, unknown>>): Appearance {
   const settings = asRecord(value)
   if (!settings) throw new Error('This backup is missing its document style.')
   const defaults = templateAppearance(getTemplate(settings.template).id, settings.pageSize === 'Letter' ? 'Letter' : 'A4')
@@ -106,11 +113,12 @@ function normalizeAppearance(value: unknown): Appearance {
     ...defaults,
     accent: typeof settings.accent === 'string' && /^#[0-9a-f]{6}$/i.test(settings.accent) ? settings.accent : defaults.accent,
     font: typeof settings.font === 'string' && fonts.includes(settings.font) ? settings.font : defaults.font,
-    fontSize: range('fontSize', 9, 13), margin: range('margin', 10, 25), gap: range('gap', 6, 22), lineHeight: range('lineHeight', 1.15, 1.65),
+    fontSize: range('fontSize', 9, 13), margin: range('margin', 8, 25), gap: range('gap', 6, 22), lineHeight: range('lineHeight', 1.15, 1.65),
   }
   const explicit = settings.overrides
-  const overrides = Array.isArray(explicit) ? styleKeys.filter(key => explicit.includes(key)) : styleKeys.filter(key => normalized[key] !== defaults[key])
-  return { ...normalized, overrides }
+  const baseline = reference ?? defaults
+  const overrides = Array.isArray(explicit) ? styleKeys.filter(key => explicit.includes(key)) : styleKeys.filter(key => normalized[key] !== baseline[key])
+  return switchTemplate({ ...normalized, overrides }, normalized.template)
 }
 
 function readFields(fields: readonly Field[], value: Record<string, unknown>): Fields {
@@ -139,7 +147,8 @@ export function migrateV1(input: unknown): ResumeDocument {
   const document = makeDocument(old.documentName)
   document.example = old.example
   document.personal = old.personal
-  document.appearance = normalizeAppearance(old.settings)
+  // v1 had no overrides list; its templates (dist/core.mjs) are what unchanged values matched.
+  document.appearance = normalizeAppearance(old.settings, legacyTemplate(old.settings.template))
   document.sections = old.order.filter(isBuiltin).map(kind => {
     const section = makeSection(kind)
     section.visible = !(old.hidden as string[]).includes(kind)
