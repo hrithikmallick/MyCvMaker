@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="Build a readable, professional, ATS-conscious CV. Your drafts stay in your browser.">
+  <title>ResumeKit — CV builder</title>
+  <link rel="stylesheet" href="./styles.css">
+  <style id="page-rule">@page { size: A4; margin: 15mm; }</style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand"><span class="logo" aria-hidden="true"><span></span><span></span><span></span></span><div><strong>ResumeKit</strong><span class="brand-sub">CV builder</span></div></div>
+    <div class="header-center"><label class="sr-only" for="resume-name">Resume name</label><input id="resume-name" maxlength="80" value="My resume" aria-label="Resume name"><span id="save-status" class="save-status" role="status">Saved on this device</span></div>
+    <div class="header-actions"><button id="files-btn" class="btn secondary" aria-expanded="false" aria-controls="files-menu">File <span aria-hidden="true">⌄</span></button><button id="download-btn" class="btn primary"><span aria-hidden="true">↓</span> <span>Save as PDF</span></button></div>
+    <div id="files-menu" class="files-menu" hidden>
+      <button data-action="blank">New blank resume</button>
+      <button data-action="sample">Load example resume</button>
+      <button data-action="backup">Export JSON backup</button>
+      <button data-action="import">Import JSON backup</button>
+      <button data-action="clear">Clear saved data</button>
+    </div>
+    <input type="file" id="import-file" accept=".json,application/json" hidden>
+  </header>
+  <main class="workspace">
+    <aside class="editor" aria-label="Resume editing panel">
+      <div class="editor-heading"><div><h1>Build your resume</h1><p>Make it yours, one section at a time.</p></div></div>
+      <nav class="tabs" aria-label="Builder tools">
+        <button class="tab active" data-tab="content" aria-selected="true">Content</button>
+        <button class="tab" data-tab="templates" aria-selected="false">Templates</button>
+        <button class="tab" data-tab="style" aria-selected="false">Style</button>
+        <button class="tab" data-tab="ats" aria-selected="false">ATS check</button>
+      </nav>
+      <div id="editor-body" class="editor-body"></div>
+      <div class="editor-foot"><span class="privacy-icon" aria-hidden="true">✓</span><span>Your CV data stays in this browser. No account needed.</span></div>
+    </aside>
+    <section class="preview-pane" aria-label="Resume live preview">
+      <div class="preview-toolbar"><div><h2>Live preview</h2><p id="preview-type">Classic · A4</p></div><div class="preview-actions"><button id="mobile-edit" class="btn secondary">Edit</button><label class="sr-only" for="zoom-select">Preview zoom</label><select id="zoom-select" class="zoom-select"><option value="fit">Fit to view</option><option value="0.65">65%</option><option value="0.8">80%</option><option value="1">100%</option></select></div></div>
+      <div class="preview-scroll" id="preview-scroll"><div class="paper-wrap" id="paper-wrap"><article id="paper" class="paper" aria-label="Resume document"></article></div><div class="preview-note" id="preview-note"></div></div>
+    </section>
+  </main>
+  <button class="mobile-preview btn primary" id="mobile-preview">Preview resume</button>
+  <dialog id="confirm-dialog"><form method="dialog"><h2 id="confirm-title">Start a new resume?</h2><p id="confirm-message">This replaces the current local draft. Export a backup first if needed.</p><div class="dialog-actions"><button class="btn secondary" value="cancel">Cancel</button><button class="btn primary" value="confirm">Continue</button></div></form></dialog>
+  <dialog id="print-dialog"><form method="dialog"><h2>Save your resume as a PDF</h2><p>In the print dialog, select <strong>Save as PDF</strong>. Turn off browser headers and footers if shown, and use the paper size selected in Style.</p><p class="notice">Your file is generated locally with selectable text. Always review all pages before saving.</p><div class="dialog-actions"><button class="btn secondary" value="cancel">Cancel</button><button class="btn primary" value="confirm">Open print dialog</button></div></form></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
