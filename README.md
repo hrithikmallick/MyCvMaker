@@ -25,7 +25,7 @@ Deploy the contents of `build/` to a static host. The app uses hash navigation, 
 The build includes `third-party-licenses.md` for the app bundle and `docx-third-party-licenses.md` for the DOCX worker. Update the worker notices when its dependencies change.
 
 - **Offline and install.** The build emits `sw.js`, a service worker generated from `src/sw.js` by the plugin in `vite.config.ts`. It caches every built file, so the app and resume import keep working offline. `public/manifest.webmanifest` and its icons let browsers install the app. A new deployment takes over once every open tab of the old version is closed. The service worker is not registered under `npm run dev`.
-- **Security headers.** `index.html` sets a Content Security Policy that allows only the app's own files. `customHttp.yml` adds the response headers a `<meta>` tag cannot set, such as `frame-ancestors`, for AWS Amplify Hosting. After deploying, confirm them with `curl -I https://<your-app-domain>/`. Other hosts need the same headers configured.
+- **Security.** `index.html` sets a Content Security Policy that allows only the app's own files, plus `Referrer-Policy: no-referrer`, using `<meta>` tags. Amplify Gen 3 cannot send custom response headers for a static site, so the app refuses to render inside another page's frame instead of relying on `frame-ancestors`. Amplify adds `nosniff` and HSTS itself.
 
 Run the production build through the Chromium browser tests with these commands.
 

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { createDemo } from '../../dist/core.mjs'
 import { maxCustomFields } from '../../src/domain/fields'
 import { createBlank } from '../../src/domain/resume'
@@ -131,6 +132,13 @@ test('matches actual job terms and downloads a text CV and privacy-aware backup'
   await expect(page.getByRole('button', { name: 'Export' })).toBeFocused()
   expect(external).toEqual([])
 })
+
+async function pdfText(pdf: Buffer) {
+  const doc = await getDocument({ data: new Uint8Array(pdf) }).promise
+  const pages = await Promise.all(Array.from({ length: doc.numPages }, async (_, index) =>
+    (await (await doc.getPage(index + 1)).getTextContent()).items.map(item => 'str' in item ? item.str : '').join(' ')))
+  return pages.join('\n')
+}
 
 async function download(page: Page, label: string) {
   const pending = page.waitForEvent('download')
@@ -360,6 +368,10 @@ test('prints Letter and A4, including a CV entry longer than one page', async ({
   expect([...a4.toString('latin1').matchAll(/\/Type\s*\/Page\b/g)].length).toBeGreaterThan(1)
   expect(a4.toString('latin1')).toContain('https://example.com/portfolio')
   expect(a4.toString('latin1')).toContain('/ToUnicode')
+  // The browser's date, title, URL and page-number headers must not fit on the page.
+  const withBrowserHeaders = await pdfText(await page.pdf({ preferCSSPageSize: true, displayHeaderFooter: true }))
+  expect(withBrowserHeaders).toContain('Result 110 improved access')
+  expect(withBrowserHeaders).not.toMatch(/127\.0\.0\.1|MyCvMaker|\d+\/\d+\/\d+/)
   await page.getByRole('button', { name: 'Design', exact: true }).click()
   await page.getByLabel('Paper size', { exact: true }).selectOption('Letter')
   await page.getByRole('button', { name: 'Compact', exact: true }).click()
@@ -384,4 +396,18 @@ test('renames a built-in section heading and falls back to the default when clea
   await heading.fill('')
   await expect(heading).toHaveAttribute('placeholder', 'Experience')
   await expect(paper(page).getByRole('heading', { name: 'Experience', exact: true })).toBeVisible()
+})
+
+test('does not render inside another page\'s frame', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'My CVs' })).toBeVisible()
+  await page.evaluate(() => new Promise(resolve => {
+    const frame = document.createElement('iframe')
+    frame.src = location.href
+    frame.onload = resolve
+    document.body.append(frame)
+  }))
+  const framed = page.frameLocator('iframe')
+  await expect(framed.locator('#root')).toBeAttached()
+  await expect(framed.getByRole('heading', { name: 'My CVs' })).toHaveCount(0)
 })

@@ -101,7 +101,8 @@ export function Editor({ initial, database, startPanel = 'Content', guard, onHom
   }
 
   return <div className={`editor-page mobile-${mobile}`}>
-    <style>{`@page { size: ${draft.appearance.pageSize === 'Letter' ? 'letter' : 'A4'}; margin: ${draft.appearance.margin}mm; }`}</style>
+    <style>{`@page { size: ${draft.appearance.pageSize === 'Letter' ? 'letter' : 'A4'}; margin: ${draft.appearance.margin}mm; }
+      @supports (box-decoration-break: clone) { @page { margin: 0; } }`}</style>
     <header className="app-bar"><div className="bar-inner editor-bar">
       <Brand onClick={onHome} />
       <button type="button" className="button back-button" onClick={onHome}><span aria-hidden="true">←</span> My CVs</button>

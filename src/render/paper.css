@@ -163,6 +163,14 @@
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
+  /* With zero page margins (set in Editor.tsx) the browser has no room for its date, title, URL and
+     page-number headers and footers. The CV margin becomes padding repeated on every printed page. */
+  @supports (box-decoration-break: clone) {
+    .paper-frame .paper { padding: var(--cv-margin); box-decoration-break: clone; }
+    /* The paper now reaches the page edges, so paint tinted paper (.paper-soft-quartz) onto the whole page,
+       including the space below the last line of the CV. */
+    html:has(.paper-frame .paper-soft-quartz) { background: #fcf7f8 !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
   .paper:is(.paper-harbor-slate, .paper-silver-grove, .paper-evergreen) .cv-columns.has-two-columns {
     /* Leave room for print-engine rounding at the bottom of the page. */
     min-height: calc(var(--cv-height) - 2 * var(--cv-margin) - 3px);
