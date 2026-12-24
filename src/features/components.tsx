@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { createExample, makeEntry, plainText, templateAppearance, type ResumeDocument } from '../domain/resume'
 import { getTemplate } from '../domain/templates'
 import { ResumeDocumentView } from '../render/ResumeDocumentView'
@@ -33,9 +33,8 @@ export function Brand({ onClick }: { onClick: () => void }) {
 export function Thumbnail({ draft, template }: { draft?: ResumeDocument; template?: string }) {
   const document = draft && (plainText(draft) || draft.profilePhoto?.visible) ? draft : sample
   const appearance = template ? templateAppearance(template) : draft?.appearance ?? document.appearance
-  const profilePhoto = !draft && template && getTemplate(template).samplePortrait
-    ? examplePortrait
-    : document.profilePhoto
+  // The fictional sample shows a portrait on photo templates; a real draft shows its own photo or none.
+  const profilePhoto = document === sample ? (template && getTemplate(template).samplePortrait ? examplePortrait : undefined) : document.profilePhoto
   return <div className="thumbnail" aria-hidden="true" inert>
     <div className="thumbnail-paper"><ResumeDocumentView draft={{ ...document, appearance, profilePhoto }} /></div>
   </div>
@@ -57,6 +56,21 @@ export function Modal({ title, onClose, children, className }: { title: string; 
     <div className="modal-header"><h2 id={titleId}>{title}</h2><button type="button" className="icon-button" aria-label="Close dialog" onClick={onClose}>×</button></div>
     {children}
   </dialog>
+}
+
+type ConfirmRequest = { title: string; message: string; action: string; resolve: (ok: boolean) => void }
+
+// A styled replacement for window.confirm: `ask` resolves to true when the person confirms. Render `dialog`.
+export function useConfirm() {
+  const [request, setRequest] = useState<ConfirmRequest | null>(null)
+  const ask = useCallback((title: string, message: string, action: string) => new Promise<boolean>(resolve => setRequest({ title, message, action, resolve })), [])
+  const close = (ok: boolean) => { request?.resolve(ok); setRequest(null) }
+  const dialog = request && <Modal title={request.title} className="confirm-dialog" onClose={() => close(false)}>
+    <p>{request.message}</p>
+    <div className="actions modal-actions"><button type="button" className="button secondary" onClick={() => close(false)}>Cancel</button>
+      <button type="button" className="button danger" onClick={() => close(true)}>{request.action}</button></div>
+  </Modal>
+  return [ask, dialog] as const
 }
 
 export function Field({ id, label, value, onChange, placeholder, type = 'text', maxLength = 16000, onRemove }: {

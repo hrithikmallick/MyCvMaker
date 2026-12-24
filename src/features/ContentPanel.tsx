@@ -15,17 +15,23 @@ export function moveItem<T>(items: T[], index: number, target: number) {
   return next
 }
 
-type ContentProps = { draft: ResumeDocument; edit: Edit; target?: FocusTarget }
-export function ContentPanel({ draft, edit, target }: ContentProps) {
+type ContentProps = { draft: ResumeDocument; edit: Edit; target?: FocusTarget; onRemove?: (message: string) => void }
+export function ContentPanel({ draft, edit, target, onRemove }: ContentProps) {
   const [expanded, setExpanded] = useState(() => new Set(['personal', target?.sectionId ?? 'personal']))
   const [focus, setFocus] = useState('')
+  const [dropTarget, setDropTarget] = useState('')
   const drag = useRef('')
-  const clickExpanded = (id: string) => setExpanded(previous => {
-    const next = new Set(previous)
-    if (next.has(id)) next.delete(id)
-    else next.add(id)
-    return next
-  })
+  const clickExpanded = (id: string, card?: HTMLElement | null) => {
+    const opening = !expanded.has(id)
+    setExpanded(previous => {
+      const next = new Set(previous)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+    // Bring a newly opened section into view instead of leaving its fields below the fold.
+    if (opening) requestAnimationFrame(() => card?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }))
+  }
   useLayoutEffect(() => {
     if (!target) return
     setExpanded(previous => new Set([...previous, target.sectionId ?? 'personal']))
@@ -52,12 +58,12 @@ export function ContentPanel({ draft, edit, target }: ContentProps) {
     {draft.example && <p className="notice">This CV is an example with fictional details.</p>}
     <section className="section-card personal-card">
       <div className="section-bar personal-bar"><span className="section-symbol" aria-hidden="true">◉</span>
-        <button type="button" className="section-toggle" aria-controls="section-personal" aria-expanded={expanded.has('personal')} onClick={() => clickExpanded('personal')}>
+        <button type="button" className="section-toggle" aria-controls="section-personal" aria-expanded={expanded.has('personal')} onClick={event => clickExpanded('personal', event.currentTarget.closest('section'))}>
           Personal details <span className="chevron" aria-hidden="true">›</span>
         </button>
       </div>
       <div className="section-body" id="section-personal" hidden={!expanded.has('personal')}>
-        <EditableFields label="Personal details" prefix="personal" layout={draft.personalLayout}
+        <EditableFields label="Personal details" prefix="personal" layout={draft.personalLayout} onRemove={onRemove}
           update={(change, key) => edit(current => ({ ...current, personalLayout: change(current.personalLayout) }), key)}
           fields={personalFields.map(([key, label, type, placeholder]) => ({ key, id: `field-${key}`, label, type, placeholder, value: draft.personal[key] ?? '',
             onChange: value => edit(current => ({ ...current, personal: { ...current.personal, [key]: value } }), `personal-${key}`),
@@ -68,17 +74,19 @@ export function ContentPanel({ draft, edit, target }: ContentProps) {
     {draft.sections.map((section, index) => {
       const label = sectionLabel(section)
       const toggleId = `section-${section.id}`
-      return <section className="section-card" key={section.id} data-hidden={!section.visible}>
-        <div className="section-bar" onDragOver={event => { if (drag.current) event.preventDefault() }} onDrop={event => {
+      return <section className="section-card" key={section.id} data-hidden={!section.visible} data-drop={dropTarget === section.id && drag.current !== section.id}>
+        <div className="section-bar" onDragOver={event => { if (drag.current) { event.preventDefault(); setDropTarget(section.id) } }}
+          onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setDropTarget('') }} onDrop={event => {
           event.preventDefault()
           const from = draft.sections.findIndex(item => item.id === drag.current)
           drag.current = ''
+          setDropTarget('')
           changeOrder(from, index)
         }}>
           <span className="grip" title="Drag to reorder" aria-hidden="true" draggable onDragStart={event => {
             drag.current = section.id; event.dataTransfer.setData('text/plain', section.id); event.dataTransfer.effectAllowed = 'move'
-          }} onDragEnd={() => { drag.current = '' }}>⠿</span>
-          <button type="button" className="section-toggle" aria-controls={toggleId} aria-expanded={expanded.has(section.id)} onClick={() => clickExpanded(section.id)}>
+          }} onDragEnd={() => { drag.current = ''; setDropTarget('') }}>⠿</span>
+          <button type="button" className="section-toggle" aria-controls={toggleId} aria-expanded={expanded.has(section.id)} onClick={event => clickExpanded(section.id, event.currentTarget.closest('section'))}>
             <span className="chevron" aria-hidden="true">›</span> {label}
           </button>
           <div className="section-actions">
@@ -91,9 +99,12 @@ export function ContentPanel({ draft, edit, target }: ContentProps) {
           <div className="custom-heading">
             <Field id={`field-${section.id}-title`} label="Section heading" value={section.title} maxLength={80} placeholder={section.kind === 'custom' ? undefined : sectionHeading({ ...section, title: '' })}
               onChange={title => patchSection(section.id, current => ({ ...current, title }), `${section.id}-title`)} />
-            {section.kind === 'custom' && <button type="button" className="text-button danger-text" onClick={() => edit(current => ({ ...current, sections: current.sections.filter(item => item.id !== section.id) }))}>Remove section</button>}
+            {section.kind === 'custom' && <button type="button" className="text-button danger-text" onClick={() => {
+              edit(current => ({ ...current, sections: current.sections.filter(item => item.id !== section.id) }))
+              onRemove?.(`Removed the ${label} section.`)
+            }}>Remove section</button>}
           </div>
-          <EditableFields label={label} prefix={section.id} layout={section.fieldLayout}
+          <EditableFields label={label} prefix={section.id} layout={section.fieldLayout} onRemove={onRemove}
             update={(change, key) => patchSection(section.id, current => ({ ...current, fieldLayout: change(current.fieldLayout) }), key)}
             fields={isTextSection(section) ? [{ key: 'text', id: `field-${section.id}-text`, label: sectionHeading(section), type: 'textarea', value: section.text,
               placeholder: section.kind === 'skills' ? 'Separate skills with commas or new lines' : 'Briefly describe your experience and strengths',
@@ -109,9 +120,9 @@ export function ContentPanel({ draft, edit, target }: ContentProps) {
                   <button type="button" className="icon-button" aria-label={`Move entry ${entryIndex + 1} up`} disabled={!entryIndex} onClick={() => putEntries(items => moveItem(items, entryIndex, entryIndex - 1))}>↑</button>
                   <button type="button" className="icon-button" aria-label={`Move entry ${entryIndex + 1} down`} disabled={entryIndex === section.entries.length - 1} onClick={() => putEntries(items => moveItem(items, entryIndex, entryIndex + 1))}>↓</button>
                   <button type="button" className="text-button" aria-label={`Duplicate entry ${entryIndex + 1}`} disabled={section.entries.length >= 100} onClick={() => putEntries(items => [...items.slice(0, entryIndex + 1), { ...structuredClone(entry), id: newId() }, ...items.slice(entryIndex + 1)])}>Copy</button>
-                  <button type="button" className="icon-button danger-text" aria-label={`Remove entry ${entryIndex + 1}`} onClick={() => putEntries(items => items.filter(value => value.id !== entry.id))}>×</button>
+                  <button type="button" className="icon-button danger-text" aria-label={`Remove entry ${entryIndex + 1}`} onClick={() => { putEntries(items => items.filter(value => value.id !== entry.id)); onRemove?.(`Removed ${title}.`) }}>×</button>
                 </div></div>
-                <EditableFields label={`${label} entry ${entryIndex + 1}`} prefix={entry.id} layout={entry.fieldLayout}
+                <EditableFields label={`${label} entry ${entryIndex + 1}`} prefix={entry.id} layout={entry.fieldLayout} onRemove={onRemove}
                   update={(change, key) => updateEntry(item => ({ ...item, fieldLayout: change(item.fieldLayout) }), key)}
                   fields={entryFields(section.kind).map(([key, fieldLabel, type, placeholder]) => {
                     const id = `field-${entry.id}-${key === 'description' ? 'bullets' : key}`

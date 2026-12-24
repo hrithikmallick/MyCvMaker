@@ -81,7 +81,7 @@ function docx(lines: string[], mainXml?: string) {
 }
 
 const paper = (page: Page) => page.getByRole('article', { name: 'CV document' })
-const openImport = (page: Page) => page.getByRole('button', { name: 'Import resume', exact: true }).click()
+const openImport = (page: Page) => page.getByRole('button', { name: 'Import resume PDF or DOCX', exact: true }).click()
 
 test('imports a text PDF into a new editable draft without changing an existing CV', async ({ page }) => {
   const outsideRequests: string[] = []
@@ -268,7 +268,7 @@ test('can cancel while a file is being read and recover by selecting a new file'
   await expect(page.getByRole('button', { name: 'Choose PDF or DOCX' })).toBeDisabled()
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Import resume', exact: true })).toBeFocused()
+  await expect(page.getByRole('button', { name: 'Import resume PDF or DOCX', exact: true })).toBeFocused()
   await page.evaluate(() => window.dispatchEvent(new Event('release-test-import')))
   await openImport(page)
   await page.getByLabel('Resume file').setInputFiles({ name: 'working.pdf', mimeType: 'application/pdf', buffer: pdf(pdfResume) })

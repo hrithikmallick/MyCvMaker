@@ -43,12 +43,13 @@ test('uses original template previews and renders each new layout with the same 
   certs.visible = false
   certs.entries.push({ ...makeEntry('certifications'), fields: { title: 'Hidden credential marker' } })
   await importDraft(page, draft)
-  await page.getByRole('button', { name: 'Design', exact: true }).click()
+  await page.getByRole('tab', { name: 'Design', exact: true }).click()
   const layout = page.getByLabel('Template layout', { exact: true })
   await layout.selectOption('two-column')
   await expect(page.locator('.template-choice')).toHaveCount(4)
-  await expect(page.getByRole('button', { name: 'Harbor Slate', exact: true }).locator('img')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Evergreen', exact: true }).locator('img')).toHaveCount(0)
+  // Thumbnails preview this draft, which has no photo, rather than the fictional sample portrait.
+  await expect(page.getByRole('button', { name: 'Harbor Slate', exact: true })).toContainText('Alex Morgan')
+  await expect(page.getByRole('button', { name: 'Harbor Slate', exact: true }).locator('img')).toHaveCount(0)
   await layout.selectOption('one-column')
   await expect(page.locator('.template-choice')).toHaveCount(13)
   await layout.selectOption('all')
@@ -96,15 +97,18 @@ test('places sections in the right columns and prints long content from both col
   draft.profilePhoto = { src: image, visible: true, shape: 'round', x: 50, y: 50 }
   await page.getByLabel('CV backup file').setInputFiles({ name: 'long-columns.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(draft)) })
   for (const template of ['Harbor Slate', 'Marigold']) {
-    await page.getByRole('button', { name: 'Design', exact: true }).click()
+    await page.getByRole('tab', { name: 'Design', exact: true }).click()
     await page.getByRole('button', { name: template, exact: true }).click()
-    if (template === 'Marigold') await page.getByLabel('Paper size', { exact: true }).selectOption('Letter')
+    if (template === 'Marigold') {
+      await page.getByRole('button', { name: 'Style settings', exact: true }).click()
+      await page.getByLabel('Paper size', { exact: true }).selectOption('Letter')
+    }
     await page.getByRole('button', { name: 'Preview', exact: true }).click()
     const paper = documentView(page)
     await expect(paper.locator('.cv-side')).toContainText('Left rail closing marker')
     await expect(paper.locator('.cv-primary')).toContainText('Main column closing marker')
     await expect(paper.getByRole('img', { name: 'Profile photo' })).toHaveAttribute('src', image)
-    await expect(paper.getByRole('link', { name: 'https://example.com/portfolio' })).toHaveAttribute('href', draft.personal.website)
+    await expect(paper.getByRole('link', { name: 'example.com/portfolio' })).toHaveAttribute('href', draft.personal.website)
     const printed = await printedText(page)
     expect(printed.pages, template).toBeGreaterThan(1)
     if (template === 'Marigold') expect([printed.width, printed.height]).toEqual([612, 792])
@@ -113,7 +117,7 @@ test('places sections in the right columns and prints long content from both col
     }
     await page.getByRole('button', { name: 'Edit', exact: true }).click()
   }
-  await page.getByRole('button', { name: 'Content', exact: true }).click()
+  await page.getByRole('tab', { name: 'Content', exact: true }).click()
   await page.getByRole('checkbox', { name: 'Show photo on CV' }).uncheck()
   await page.getByRole('button', { name: 'Preview', exact: true }).click()
   await expect(documentView(page).getByRole('img', { name: 'Profile photo' })).toHaveCount(0)

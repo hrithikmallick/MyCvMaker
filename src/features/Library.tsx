@@ -19,6 +19,8 @@ export function Library({ drafts, loading, notice, open, create, rename, duplica
   const [name, setName] = useState('')
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
+  const [query, setQuery] = useState('')
+  const [sort, setSort] = useState('recent')
   async function run(work: () => Promise<void>) {
     setBusy(true)
     setMessage('')
@@ -26,10 +28,19 @@ export function Library({ drafts, loading, notice, open, create, rename, duplica
     catch (error) { setMessage(error instanceof Error ? error.message : 'That change could not be completed.') }
     finally { setBusy(false) }
   }
-  const examples = <div className="actions example-actions">
-    <button type="button" className="button secondary" disabled={busy} onClick={() => void run(() => create(createExample()))}>Open example CV</button>
-    <button type="button" className="button secondary" disabled={busy} onClick={() => void run(() => create(createPhotoExample()))}>Open photo example</button>
+  // Reopen an untouched example instead of adding another copy each time.
+  const openExample = (withPhoto: boolean) => {
+    const existing = drafts.find(draft => draft.example && !draft.targetJob && !!draft.profilePhoto === withPhoto)
+    if (existing) open(existing)
+    else void run(() => create(withPhoto ? createPhotoExample() : createExample()))
+  }
+  const examples = (style: string) => <div className="actions example-actions">
+    <button type="button" className={style} disabled={busy} onClick={() => openExample(false)}>Open example CV</button>
+    <button type="button" className={style} disabled={busy} onClick={() => openExample(true)}>Open photo example</button>
   </div>
+  const search = query.trim().toLowerCase()
+  const shown = drafts.filter(draft => !search || draft.name.toLowerCase().includes(search) || (draft.targetJob?.title ?? '').toLowerCase().includes(search))
+    .sort((a, b) => sort === 'name' ? a.name.localeCompare(b.name) : 0)
   return <>
     <header className="app-bar library-bar"><div className="bar-inner"><Brand onClick={() => window.scrollTo(0, 0)} /><div className="local-badge"><span /> Local workspace</div></div></header>
     <main className="library">
@@ -37,8 +48,8 @@ export function Library({ drafts, loading, notice, open, create, rename, duplica
         <div><h1>My CVs</h1><p>Create a CV and keep a separate draft for each application.</p></div>
         <div className="actions">
           <button type="button" className="button primary" disabled={busy || loading} onClick={() => void run(() => create(createBlank()))}><span aria-hidden="true">＋</span> New CV</button>
-          <button type="button" className="button secondary" disabled={busy || loading} onClick={() => setImportOpen(true)}>Import resume</button>
-          <button type="button" className="button secondary" disabled={busy || loading} onClick={() => input.current?.click()}>Import backup</button>
+          <button type="button" className="button secondary" disabled={busy || loading} onClick={() => setImportOpen(true)}>Import resume <small>PDF or DOCX</small></button>
+          <button type="button" className="button secondary" disabled={busy || loading} onClick={() => input.current?.click()}>Import backup <small>JSON</small></button>
         </div>
       </div>
       <input ref={input} type="file" accept=".json,application/json" aria-label="CV backup file" hidden onChange={event => {
@@ -50,10 +61,16 @@ export function Library({ drafts, loading, notice, open, create, rename, duplica
       {message && <p className="notice warning" role="alert">{message}</p>}
       {loading ? <p role="status">Opening your drafts…</p> : drafts.length ? <>
         <div className="library-subheading"><div><h2>Drafts</h2><span>{drafts.length} {drafts.length === 1 ? 'CV' : 'CVs'}</span></div>
-          {examples}
+          {drafts.length > 3 && <div className="library-tools">
+            <label className="sr-only" htmlFor="draft-search">Search CVs</label>
+            <input id="draft-search" type="search" placeholder="Search CVs" value={query} onChange={event => setQuery(event.target.value)} />
+            <label className="sr-only" htmlFor="draft-sort">Sort CVs</label>
+            <select id="draft-sort" value={sort} onChange={event => setSort(event.target.value)}><option value="recent">Recently edited</option><option value="name">Name</option></select>
+          </div>}
         </div>
+        {!shown.length && <p className="muted">No CVs match “{query.trim()}”.</p>}
         <div className="draft-grid">
-          {drafts.map(draft => <article className="draft-card" key={draft.id}>
+          {shown.map(draft => <article className="draft-card" key={draft.id}>
             <button type="button" className="draft-preview" aria-label={`Open ${draft.name}`} onClick={() => open(draft)}><Thumbnail draft={draft} /></button>
             <div className="draft-details">
               <button type="button" className="draft-name" onClick={() => open(draft)}>{draft.name}{draft.example && <span className="example-tag">Example</span>}</button>
@@ -62,14 +79,15 @@ export function Library({ drafts, loading, notice, open, create, rename, duplica
                 <button type="button" disabled={busy} onClick={() => { setName(draft.name); setMessage(''); setDialog({ mode: 'rename', draft }) }}>Rename</button>
                 <button type="button" disabled={busy} onClick={() => void run(() => duplicate(draft))}>Duplicate</button>
                 <button type="button" onClick={() => downloadBackup(draft)}>Backup</button>
-                <button type="button" disabled={busy} className="danger-text" onClick={() => { setMessage(''); setDialog({ mode: 'delete', draft }) }}>Delete</button>
+                <button type="button" disabled={busy} className="danger-text draft-delete" onClick={() => { setMessage(''); setDialog({ mode: 'delete', draft }) }}>Delete</button>
               </div>
             </div>
           </article>)}
         </div>
+        <div className="library-examples"><span>See how a finished CV comes together:</span>{examples('text-button')}</div>
       </> : <section className="library-empty">
         <div className="empty-copy"><h2>Build your first CV</h2><p>Start from a blank draft or see how a finished CV comes together.</p>
-          {examples}
+          {examples('button secondary')}
         </div>
         <div className="empty-preview"><Thumbnail template="editorial" /></div>
       </section>}

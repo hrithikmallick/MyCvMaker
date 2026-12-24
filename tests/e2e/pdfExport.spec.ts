@@ -14,7 +14,7 @@ test('downloads the photo example with the preview colors and keeps the original
   const photo = paper.getByRole('img', { name: 'Profile photo' })
   await expect(photo).toBeVisible()
 
-  await page.getByRole('button', { name: 'Design', exact: true }).click()
+  await page.getByRole('tab', { name: 'Design', exact: true }).click()
   await page.getByRole('button', { name: 'Soft Quartz', exact: true }).click()
   await expect(paper).toHaveCSS('background-color', 'rgb(252, 247, 248)')
   const paperRect = (await paper.boundingBox())!

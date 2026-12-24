@@ -44,8 +44,9 @@ test('uses the extended template defaults for incomplete imported styles', () =>
 test('bounds photo settings on import and ignores remote and non-JPEG photo sources', () => {
   const cv = createBlank()
   const src = 'data:image/jpeg;base64,' + Buffer.from([255, 216, 255, 224, 0, 255, 217]).toString('base64')
-  const restored = parseBackup({ ...cv, profilePhoto: { src, shape: 'square', x: 120, y: -2, visible: false } })
-  assert.deepEqual(restored.profilePhoto, { src, shape: 'square', x: 100, y: 0, visible: false })
+  const restored = parseBackup({ ...cv, profilePhoto: { src, shape: 'square', x: 120, y: -2, visible: false, zoom: 9, size: 'large' } })
+  assert.deepEqual(restored.profilePhoto, { src, shape: 'square', x: 100, y: 0, visible: false, zoom: 3, size: 'large' })
+  assert.deepEqual(parseBackup({ ...cv, profilePhoto: { src, zoom: 'big', size: 'huge' } }).profilePhoto, { src, shape: 'round', x: 50, y: 50, visible: true, zoom: 1, size: 'medium' })
   assert.equal(plainText(restored), '')
   assert.equal(parseBackup({ ...cv, profilePhoto: { src: 'https://example.com/avatar.jpg' } }).profilePhoto, undefined)
   assert.equal(parseBackup({ ...cv, profilePhoto: { src: src.slice(0, -4) + 'AAAA' } }).profilePhoto, undefined)

@@ -1,12 +1,27 @@
 import type { CSSProperties } from 'react'
 import { contactInfo, describeEntry, hasEntry, isTextSection, personalValue, safeURL, sectionHeading, sectionMainText, visibleSections, type ResumeDocument, type Section } from '../domain/resume'
 import { filledCustomFields, type FieldLayout } from '../domain/fields'
+import { photoSizes, type ProfilePhoto } from '../domain/photo'
 import { getTemplate } from '../domain/templates'
 import './paper.css'
 
+// The image covers a square frame, then zooms around the chosen point, so the crop looks the same in the
+// preview, the downloaded PDF and print.
+export function PhotoFrame({ photo, className, alt }: { photo: ProfilePhoto; className: string; alt: string }) {
+  const point = `${photo.x}% ${photo.y}%`
+  return <span className={`${className} cv-photo-${photo.shape}`} style={{ '--cv-photo-size': photoSizes[photo.size ?? 'medium'] } as CSSProperties}>
+    <img alt={alt} src={photo.src} draggable={false} style={{ objectPosition: point, transformOrigin: point, transform: `scale(${photo.zoom ?? 1})` }} />
+  </span>
+}
+
 function WebLink({ value }: { value: string }) {
   const url = safeURL(value)
-  return url ? <a href={url} target="_blank" rel="noreferrer">{value}</a> : value
+  return url ? <a href={url} target="_blank" rel="noreferrer" title={url}>{displayURL(value)}</a> : value
+}
+
+// Show links the way people write them on a CV: no scheme, no "www.", no trailing slash. The link keeps the full address.
+export function displayURL(value: string) {
+  return value.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/$/, '')
 }
 
 function AdditionalFields({ layout }: { layout?: FieldLayout }) {
@@ -66,14 +81,15 @@ export function ResumeDocumentView({ draft }: { draft: ResumeDocument }) {
       {name && <h1 className="cv-name">{name}</h1>}
       {headline && <p className="cv-headline">{headline}</p>}
       {contacts.length > 0 && <div className="cv-contact">
-        {contacts.map(([key, value], index) => <span key={key}>
-          {index > 0 && <span className="cv-contact-separator"> | </span>}
+        {/* Each item keeps its separator at its end, so a wrapped line never starts with "|". */}
+        {contacts.map(([key, value], index) => <span key={key}><span className="cv-contact-item">
           {['website', 'linkedin', 'github'].includes(key) ? <WebLink value={value} /> : value}
-        </span>)}
+          {index < contacts.length - 1 && <span className="cv-contact-separator">{'\u00a0|'}</span>}
+        </span>{index < contacts.length - 1 && ' '}</span>)}
       </div>}
       <AdditionalFields layout={draft.personalLayout} />
     </div>}
-    {photo && <img className={`cv-photo cv-photo-${photo.shape}`} alt="Profile photo" src={photo.src} style={{ objectPosition: `${photo.x}% ${photo.y}%` }} />}
+    {photo && <PhotoFrame className="cv-photo" alt="Profile photo" photo={photo} />}
   </header>
 
   const renderSections = (items: Section[]) => items.map(section => <DocumentSection key={section.id} section={section} listSkills={template.listSkills} />)

@@ -15,6 +15,7 @@ export function ResumeImportDialog({ onClose, create }: { onClose: () => void; c
   const [reading, setReading] = useState(false)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
+  const [dragging, setDragging] = useState(false)
   const reviewing = !!review
 
   useEffect(() => () => pending.current?.abort(), [])
@@ -60,6 +61,10 @@ export function ResumeImportDialog({ onClose, create }: { onClose: () => void; c
     {saving && <p className="sr-only" role="status">Saving your CV draft…</p>}
     {!review ? <>
       <p>Choose a PDF or DOCX up to 10 MB. MyCvMaker reads the file in this browser and lets you review its contents before creating a draft.</p>
+      <div className="dropzone" data-active={dragging} onDragOver={event => { event.preventDefault(); setDragging(true) }} onDragLeave={() => setDragging(false)}
+        onDrop={event => { event.preventDefault(); setDragging(false); const file = event.dataTransfer.files[0]; if (file && !reading) void takeFile(file) }}>
+        <span aria-hidden="true">⇪</span> Drop your resume file here
+      </div>
       <div className="actions modal-actions"><button type="button" className="button secondary" onClick={onClose}>Cancel</button>
         <button type="button" className="button primary" disabled={reading} onClick={() => input.current?.click()}>Choose PDF or DOCX</button></div>
     </> : <>

@@ -6,7 +6,7 @@ import { customFieldText, filledCustomFields, isFieldEnabled, maxCustomFields, t
 import { getTemplate } from './templates.ts'
 import { readPhoto, type ProfilePhoto } from './photo.ts'
 
-export { colorPresets, fonts, personalFields, safeURL } from '../../dist/core.mjs'
+export { colorPresets, contrastOnWhite, fonts, personalFields, safeURL } from '../../dist/core.mjs'
 export { templates } from './templates.ts'
 export const maxSections = 100
 
